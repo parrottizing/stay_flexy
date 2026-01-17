@@ -1,0 +1,486 @@
+{
+    "project": "Stay Flexy",
+    "branchName": "ralph/stay-flexy-app",
+    "description": "Stay Flexy - A mobile stretching app for Android with 5 exercises, timer-based workouts, and progress tracking",
+    "userStories": [
+        {
+            "id": "US-001",
+            "title": "Initialize React Native project with Expo",
+            "description": "As a developer, I need a React Native project setup so that I can build the app.",
+            "acceptanceCriteria": [
+                "Create new Expo project with TypeScript template",
+                "Install core dependencies: react-navigation, async-storage, expo-av",
+                "Create basic folder structure: src/screens, src/components, src/assets, src/data, src/hooks, src/context",
+                "App runs without errors on Android emulator or device",
+                "Typecheck passes"
+            ],
+            "priority": 1,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-002",
+            "title": "Create exercise data constants",
+            "description": "As a developer, I need exercise data defined so that screens can use it.",
+            "acceptanceCriteria": [
+                "Create src/data/exercises.ts with all 5 exercises",
+                "Each exercise has: id, name, instruction, sets (3), durationPerSet (30), restDuration (40)",
+                "Exercises: Hamstring Stretch, Butterfly Stretch, Pancake Stretch, Pigeon Stretch, Middle Split",
+                "Export TypeScript types for Exercise and WorkoutConfig",
+                "Typecheck passes"
+            ],
+            "priority": 2,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-003",
+            "title": "Create app theme and design tokens",
+            "description": "As a developer, I need consistent styling so that UI looks premium.",
+            "acceptanceCriteria": [
+                "Create src/theme/index.ts with color palette (primary turquoise #00BCD4, white, grays)",
+                "Define typography styles (heading, body, caption)",
+                "Define spacing scale and border radius values",
+                "Export all as theme object",
+                "Typecheck passes"
+            ],
+            "priority": 3,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-004",
+            "title": "Create navigation structure",
+            "description": "As a user, I need bottom tabs so that I can navigate between sections.",
+            "acceptanceCriteria": [
+                "Set up React Navigation with bottom tab navigator",
+                "Four tabs: Today, Program, Stats, Settings",
+                "Tab icons visible and styled (turquoise active, gray inactive)",
+                "Stack navigator for workout flow: Home -> WorkoutOverview -> Exercise -> Completion",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 4,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-005",
+            "title": "Create splash screen",
+            "description": "As a user, I want to see a branded loading screen when I open the app.",
+            "acceptanceCriteria": [
+                "Display turquoise diamond logo centered on white background",
+                "Show 'MOVE BETTER. STAY FLEXY.' tagline below logo",
+                "Auto-transition to Home screen after 2-3 seconds",
+                "Matches design from UI_inspiration/exercise_training_screen_2.png",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 5,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-006",
+            "title": "Create Home screen layout",
+            "description": "As a user, I want to see today's session overview when I open the app.",
+            "acceptanceCriteria": [
+                "Display time-based greeting (Good morning/afternoon/evening)",
+                "Show 'Ready for your daily flow?' subtitle",
+                "Session card with workout preview (title, duration ~15 mins)",
+                "Start Session button (turquoise, rounded)",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 6,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-007",
+            "title": "Add weekly progress calendar to Home screen",
+            "description": "As a user, I want to see my weekly progress at a glance.",
+            "acceptanceCriteria": [
+                "Display week calendar view (Mon-Sun)",
+                "Completed days show checkmark",
+                "Current day is highlighted (turquoise circle)",
+                "Show 'WEEKLY PROGRESS' label with completion count (e.g., '2/7')",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 7,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-008",
+            "title": "Create Workout Overview screen",
+            "description": "As a user, I want to see all exercises before starting my workout.",
+            "acceptanceCriteria": [
+                "Display workout title at top",
+                "List all 5 exercises with name, duration (30s x 3 sets), and icon/placeholder",
+                "Show total workout duration at bottom",
+                "Start Workout button navigates to first exercise",
+                "Back button returns to Home",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 8,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-009",
+            "title": "Create Exercise screen layout",
+            "description": "As a user, I want to see the current exercise with instructions.",
+            "acceptanceCriteria": [
+                "Display exercise name at top with back button",
+                "Show exercise illustration placeholder (colored rectangle)",
+                "Display instruction text for the exercise",
+                "Show set indicator (Set 2 of 3) and exercise indicator (Exercise 3 of 5)",
+                "Large circular timer display area (placeholder, static 30)",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 9,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-010",
+            "title": "Implement countdown timer hook",
+            "description": "As a developer, I need a timer hook so that exercises can count down.",
+            "acceptanceCriteria": [
+                "Create src/hooks/useTimer.ts",
+                "Hook accepts duration in seconds",
+                "Returns: timeRemaining, isRunning, isPaused, start, pause, resume, reset",
+                "Timer counts down accurately at 1-second intervals",
+                "Timer stops at 0 and calls onComplete callback",
+                "Typecheck passes"
+            ],
+            "priority": 10,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-011",
+            "title": "Integrate timer into Exercise screen",
+            "description": "As a user, I want to see the timer count down during my exercise.",
+            "acceptanceCriteria": [
+                "Circular timer shows remaining seconds (counts down from 30)",
+                "Timer progress ring animates as time decreases",
+                "'SECONDS' label below timer number",
+                "Timer starts automatically when screen loads",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 11,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-012",
+            "title": "Add pause/resume functionality",
+            "description": "As a user, I want to pause and resume the workout.",
+            "acceptanceCriteria": [
+                "Pause button visible on exercise screen",
+                "Tapping pause stops the countdown timer",
+                "Display 'PAUSED' state with timer frozen",
+                "Button changes to 'Resume' when paused",
+                "Tapping Resume continues from paused time",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 12,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-013",
+            "title": "Implement rest period between sets",
+            "description": "As a user, I want a rest period after each set.",
+            "acceptanceCriteria": [
+                "After 30s set timer reaches 0, transition to rest mode",
+                "Display 'REST' label instead of exercise name during rest",
+                "Timer counts down from 40 seconds",
+                "Different visual style for rest (e.g., different color ring)",
+                "After rest, automatically start next set",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 13,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-014",
+            "title": "Implement set and exercise progression",
+            "description": "As a user, I want the workout to progress through sets and exercises.",
+            "acceptanceCriteria": [
+                "After set 3 rest ends, transition to next exercise",
+                "Set counter updates correctly (1/3, 2/3, 3/3)",
+                "Exercise counter updates correctly (1/5, 2/5, etc.)",
+                "After final set of final exercise, navigate to Completion screen",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 14,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-015",
+            "title": "Add audio cues for transitions",
+            "description": "As a user, I want audio feedback when sets and rests end.",
+            "acceptanceCriteria": [
+                "Add beep/chime sound file to assets",
+                "Play sound when 30s set timer reaches 0",
+                "Play sound when 40s rest timer reaches 0",
+                "Sound does not play when paused",
+                "Use expo-av for audio playback",
+                "Typecheck passes"
+            ],
+            "priority": 15,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-016",
+            "title": "Add skip exercise functionality",
+            "description": "As a user, I want to skip an exercise if I cannot perform it.",
+            "acceptanceCriteria": [
+                "Skip Exercise button visible on exercise screen",
+                "Tapping shows confirmation dialog",
+                "Confirming skips all remaining sets of current exercise",
+                "Moves to next exercise (or completion if last)",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 16,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-017",
+            "title": "Create Completion screen",
+            "description": "As a user, I want to see a summary when I finish my workout.",
+            "acceptanceCriteria": [
+                "Display 'Workout Complete!' message",
+                "Show exercises completed count (e.g., 5/5 or 4/5 if skipped)",
+                "Show total time spent",
+                "Finish button returns to Home screen",
+                "Celebration styling (confetti optional, clean success UI)",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 17,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-018",
+            "title": "Create progress context and types",
+            "description": "As a developer, I need state management for progress tracking.",
+            "acceptanceCriteria": [
+                "Create src/context/ProgressContext.tsx",
+                "Define types: WorkoutRecord (date, exercisesCompleted, totalTime, skipped)",
+                "Context holds: currentStreak, totalWorkouts, totalMinutes, workoutHistory",
+                "Provide methods: addWorkout, getWeeklyProgress, resetProgress",
+                "Typecheck passes"
+            ],
+            "priority": 18,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-019",
+            "title": "Persist progress with AsyncStorage",
+            "description": "As a user, I want my progress saved between app sessions.",
+            "acceptanceCriteria": [
+                "Save progress data to AsyncStorage on each workout completion",
+                "Load progress data from AsyncStorage on app start",
+                "Data includes: streak, total workouts, total time, history array",
+                "Data persists after app restart",
+                "Typecheck passes"
+            ],
+            "priority": 19,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-020",
+            "title": "Update Completion screen with progress data",
+            "description": "As a user, I want to see streak info after completing a workout.",
+            "acceptanceCriteria": [
+                "Save workout to progress context on completion",
+                "Display current streak (🔥 3 day streak!)",
+                "Streak increments if workout completed today",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 20,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-021",
+            "title": "Create Stats screen",
+            "description": "As a user, I want to view my stretching progress over time.",
+            "acceptanceCriteria": [
+                "Display current streak count",
+                "Display total workouts completed",
+                "Display total time stretched (in minutes)",
+                "Weekly calendar showing completed days",
+                "Clean card-based layout",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 21,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-022",
+            "title": "Add workout history to Stats screen",
+            "description": "As a user, I want to see my past workout history.",
+            "acceptanceCriteria": [
+                "Display scrollable list of past workouts",
+                "Each entry shows: date, exercises completed, duration",
+                "Most recent workouts at top",
+                "Show 'No workouts yet' if history is empty",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 22,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-023",
+            "title": "Create Settings screen",
+            "description": "As a user, I want to access app settings.",
+            "acceptanceCriteria": [
+                "Sound toggle (on/off for audio cues)",
+                "Vibration toggle (on/off for haptic feedback)",
+                "Reset progress option with confirmation dialog",
+                "App version displayed at bottom",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 23,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-024",
+            "title": "Persist settings with AsyncStorage",
+            "description": "As a user, I want my settings saved between sessions.",
+            "acceptanceCriteria": [
+                "Save sound and vibration settings to AsyncStorage",
+                "Load settings on app start",
+                "Settings persist after app restart",
+                "Sound toggle actually enables/disables audio cues",
+                "Typecheck passes"
+            ],
+            "priority": 24,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-025",
+            "title": "Create Program screen placeholder",
+            "description": "As a user, I want to see the Program tab.",
+            "acceptanceCriteria": [
+                "Display 'More programs coming soon!' message",
+                "Show current program card (Flexibility Flow, 5 exercises)",
+                "Matches overall app styling",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 25,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-026",
+            "title": "Generate exercise illustrations",
+            "description": "As a developer, I need exercise illustrations for the app.",
+            "acceptanceCriteria": [
+                "Generate 5 AI illustrations (one per exercise)",
+                "Consistent minimal style, turquoise/teal accent colors",
+                "Save to src/assets/images/ folder",
+                "Images show correct form for each stretch",
+                "Files named: hamstring.png, butterfly.png, pancake.png, pigeon.png, middle-split.png"
+            ],
+            "priority": 26,
+            "passes": false,
+            "notes": "Use generate_image tool to create illustrations"
+        },
+        {
+            "id": "US-027",
+            "title": "Integrate exercise illustrations into screens",
+            "description": "As a user, I want to see illustrations showing proper form.",
+            "acceptanceCriteria": [
+                "Exercise screen displays correct illustration for each exercise",
+                "Workout Overview shows small thumbnails for each exercise",
+                "Images load without errors",
+                "Fallback to placeholder if image missing",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 27,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-028",
+            "title": "Update Home screen with real progress data",
+            "description": "As a user, I want the Home screen to reflect my actual progress.",
+            "acceptanceCriteria": [
+                "Weekly calendar shows actual completed days from progress context",
+                "Completion percentage updates based on week progress",
+                "Current day highlighted correctly",
+                "Data refreshes when returning from workout",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 28,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-029",
+            "title": "Polish UI and animations",
+            "description": "As a user, I want smooth transitions and premium feel.",
+            "acceptanceCriteria": [
+                "Smooth screen transitions (fade or slide)",
+                "Button press feedback (scale or opacity)",
+                "Timer ring animation smooth (not choppy)",
+                "Consistent spacing and alignment across all screens",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 29,
+            "passes": false,
+            "notes": ""
+        },
+        {
+            "id": "US-030",
+            "title": "Final testing and bug fixes",
+            "description": "As a developer, I need to verify all features work correctly.",
+            "acceptanceCriteria": [
+                "Complete full workout flow without errors",
+                "All buttons respond correctly",
+                "Timer accuracy verified (±1 second over full workout)",
+                "Progress persists after app restart",
+                "Audio plays at correct times",
+                "No console errors or warnings",
+                "Typecheck passes",
+                "Verify in browser using dev-browser skill"
+            ],
+            "priority": 30,
+            "passes": false,
+            "notes": ""
+        }
+    ]
+}
