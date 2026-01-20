@@ -32,13 +32,13 @@ export default function WorkoutOverviewScreen() {
       >
         {exercises.map((exercise) => (
           <View key={exercise.id} style={styles.exerciseCard}>
+            {renderThumbnail(exercise)}
             <View style={styles.exerciseInfo}>
               <Text style={styles.exerciseName}>{exercise.name}</Text>
               <Text style={styles.exerciseMeta}>
                 {exercise.durationPerSet}s x {exercise.sets} sets
               </Text>
             </View>
-            {renderThumbnail(exercise)}
           </View>
         ))}
 
@@ -61,15 +61,15 @@ export default function WorkoutOverviewScreen() {
 const renderThumbnail = (exercise: Exercise) => {
   if (exercise.image != null) {
     return (
-      <View style={styles.imageCard}>
-        <Image source={exercise.image} style={styles.imageCardArt} resizeMode="contain" />
+      <View style={styles.thumbnail}>
+        <Image source={exercise.image} style={styles.thumbnailImage} resizeMode="cover" />
       </View>
     );
   }
 
   return (
-    <View style={styles.imageCard}>
-      <Ionicons name="body-outline" size={28} color={colors.primary} />
+    <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+      <Ionicons name="body-outline" size={22} color={colors.primary} />
     </View>
   );
 };
@@ -116,24 +116,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray100,
     marginBottom: spacing.md,
   },
-  exerciseInfo: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  imageCard: {
-    width: 96,
-    height: 72,
-    borderRadius: radius.lg,
+  thumbnail: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: spacing.md,
     borderWidth: 1,
     borderColor: colors.gray200,
     overflow: 'hidden',
   },
-  imageCardArt: {
+  thumbnailImage: {
     width: '100%',
     height: '100%',
+  },
+  thumbnailPlaceholder: {
+    backgroundColor: colors.gray100,
+  },
+  exerciseInfo: {
+    flex: 1,
   },
   exerciseName: {
     fontSize: 16,
