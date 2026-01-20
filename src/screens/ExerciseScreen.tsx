@@ -12,7 +12,7 @@ const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation();
-  const { timeRemaining, start } = useTimer(TIMER_DURATION);
+  const { timeRemaining, isPaused, pause, resume, start } = useTimer(TIMER_DURATION);
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -105,10 +105,27 @@ export default function ExerciseScreen() {
             </View>
           </View>
           <View style={styles.timerContent}>
+            {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
             <Text style={styles.timerValue}>{timeRemaining}</Text>
             <Text style={styles.timerLabel}>SECONDS</Text>
           </View>
         </View>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.pauseButton,
+            pressed ? styles.pauseButtonPressed : null,
+          ]}
+          onPress={() => {
+            if (isPaused) {
+              resume();
+            } else {
+              pause();
+            }
+          }}
+        >
+          <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -246,6 +263,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pausedLabel: {
+    ...typography.caption,
+    textTransform: 'uppercase',
+    letterSpacing: 1.4,
+    color: colors.primary,
+    marginBottom: spacing.xs,
+  },
   timerValue: {
     fontSize: 48,
     fontWeight: '700',
@@ -257,5 +281,21 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     color: colors.gray500,
+  },
+  pauseButton: {
+    marginTop: spacing.md,
+    alignSelf: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xxl,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  pauseButtonPressed: {
+    opacity: 0.8,
+  },
+  pauseButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.white,
   },
 });

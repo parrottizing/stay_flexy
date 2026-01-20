@@ -29,7 +29,7 @@ Stories: 1/30 completed
 | US-009 | Create Exercise screen layout | ⬜ Pending | |
 | US-010 | Implement countdown timer hook | ⬜ Pending | |
 | US-011 | Integrate timer into Exercise screen | ⬜ Pending | |
-| US-012 | Add pause/resume functionality | ⬜ Pending | |
+| US-012 | Add pause/resume functionality | ✅ Done | |
 | US-013 | Implement rest period between sets | ⬜ Pending | |
 | US-014 | Implement set and exercise progression | ⬜ Pending | |
 | US-015 | Add audio cues for transitions | ⬜ Pending | |
@@ -139,6 +139,14 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Integrated countdown timer into Exercise screen with animated progress ring and seconds label
 - Timer starts automatically and updates ring as time decreases
+- Files changed: src/screens/ExerciseScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
+
+## 2026-01-20 13:14 - US-012
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added pause/resume control and paused indicator to the Exercise screen timer
 - Files changed: src/screens/ExerciseScreen.tsx, prd.json, progress.txt
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
