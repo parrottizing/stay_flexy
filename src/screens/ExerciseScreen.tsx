@@ -1,10 +1,53 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
+
+const TIMER_DURATION = 30;
+const RING_SIZE = 220;
+const RING_STROKE = 10;
+const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation();
+  const { timeRemaining, start } = useTimer(TIMER_DURATION);
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    start();
+  }, [start]);
+
+  useEffect(() => {
+    const remaining = Math.max(0, Math.min(1, timeRemaining / TIMER_DURATION));
+    const completed = 1 - remaining;
+    Animated.timing(progress, {
+      toValue: completed,
+      duration: 400,
+      useNativeDriver: false,
+    }).start();
+  }, [progress, timeRemaining]);
+
+  const rightHalfRotation = useMemo(
+    () =>
+      progress.interpolate({
+        inputRange: [0, 0.5],
+        outputRange: ['0deg', '180deg'],
+        extrapolate: 'clamp',
+      }),
+    [progress],
+  );
+
+  const leftHalfRotation = useMemo(
+    () =>
+      progress.interpolate({
+        inputRange: [0.5, 1],
+        outputRange: ['0deg', '180deg'],
+        extrapolate: 'clamp',
+      }),
+    [progress],
+  );
 
   return (
     <View style={styles.container}>
@@ -41,7 +84,30 @@ export default function ExerciseScreen() {
         </View>
 
         <View style={styles.timerRing}>
-          <Text style={styles.timerValue}>30</Text>
+          <View style={styles.progressTrack} />
+          <View style={styles.progressContainer}>
+            <View style={[styles.halfWrap, styles.rightWrap]}>
+              <Animated.View
+                style={[
+                  styles.progressCircle,
+                  styles.rightCircle,
+                  { transform: [{ rotateZ: rightHalfRotation }] },
+                ]}
+              />
+            </View>
+            <View style={[styles.halfWrap, styles.leftWrap]}>
+              <Animated.View
+                style={[
+                  styles.progressCircle,
+                  { transform: [{ rotateZ: leftHalfRotation }] },
+                ]}
+              />
+            </View>
+          </View>
+          <View style={styles.timerContent}>
+            <Text style={styles.timerValue}>{timeRemaining}</Text>
+            <Text style={styles.timerLabel}>SECONDS</Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -128,19 +194,68 @@ const styles = StyleSheet.create({
     color: colors.gray500,
   },
   timerRing: {
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    borderWidth: 8,
-    borderColor: colors.primary,
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_RADIUS,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
+  progressTrack: {
+    position: 'absolute',
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_RADIUS,
+    borderWidth: RING_STROKE,
+    borderColor: colors.gray200,
+  },
+  progressContainer: {
+    position: 'absolute',
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_RADIUS,
+  },
+  halfWrap: {
+    position: 'absolute',
+    width: RING_SIZE / 2,
+    height: RING_SIZE,
+    overflow: 'hidden',
+    top: 0,
+  },
+  rightWrap: {
+    left: RING_SIZE / 2,
+  },
+  leftWrap: {
+    left: 0,
+  },
+  progressCircle: {
+    position: 'absolute',
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_RADIUS,
+    borderWidth: RING_STROKE,
+    borderColor: colors.primary,
+    top: 0,
+    left: 0,
+  },
+  rightCircle: {
+    left: -RING_SIZE / 2,
+  },
+  timerContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   timerValue: {
     fontSize: 48,
     fontWeight: '700',
     color: colors.black,
+  },
+  timerLabel: {
+    marginTop: spacing.xs,
+    ...typography.caption,
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+    color: colors.gray500,
   },
 });

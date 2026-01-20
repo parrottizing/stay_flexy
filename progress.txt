@@ -134,3 +134,12 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - None yet
 ---
+
+## 2026-01-20 13:12 - US-011
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Integrated countdown timer into Exercise screen with animated progress ring and seconds label
+- Timer starts automatically and updates ring as time decreases
+- Files changed: src/screens/ExerciseScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
