@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { exercises } from '../data/exercises';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
@@ -93,7 +93,10 @@ export default function ExerciseScreen() {
     totalSets,
   ]);
 
-  const { timeRemaining, isPaused, pause, resume, start } = useTimer(activeDuration, handleComplete);
+  const { timeRemaining, isPaused, pause, resume, reset, start } = useTimer(
+    activeDuration,
+    handleComplete,
+  );
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -135,6 +138,30 @@ export default function ExerciseScreen() {
   const subtitle = isResting
     ? 'Breathe deeply and reset for the next set.'
     : currentExercise.instruction;
+
+  const handleSkipExercise = useCallback(() => {
+    Alert.alert(
+      'Skip exercise?',
+      'This will skip all remaining sets for this exercise.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Skip',
+          style: 'destructive',
+          onPress: () => {
+            reset();
+            if (currentExerciseIndex < totalExercises - 1) {
+              setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
+              setCurrentSet(1);
+              setIsResting(false);
+            } else {
+              navigation.navigate('Completion' as never);
+            }
+          },
+        },
+      ],
+    );
+  }, [currentExerciseIndex, navigation, reset, totalExercises]);
 
   return (
     <View style={styles.container}>
@@ -214,6 +241,16 @@ export default function ExerciseScreen() {
           }}
         >
           <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.skipButton,
+            pressed ? styles.skipButtonPressed : null,
+          ]}
+          onPress={handleSkipExercise}
+        >
+          <Text style={styles.skipButtonText}>Skip Exercise</Text>
         </Pressable>
       </ScrollView>
     </View>
@@ -386,5 +423,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: colors.white,
+  },
+  skipButton: {
+    alignSelf: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+  },
+  skipButtonPressed: {
+    opacity: 0.7,
+  },
+  skipButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.gray500,
   },
 });
