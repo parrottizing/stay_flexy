@@ -39,7 +39,7 @@ Stories: 1/30 completed
 | US-018 | Create progress context and types | ⬜ Pending | |
 | US-019 | Persist progress with AsyncStorage | ⬜ Pending | |
 | US-020 | Update Completion screen with progress data | ⬜ Pending | |
-| US-021 | Create Stats screen | ⬜ Pending | |
+| US-021 | Create Stats screen | ✅ Done | |
 | US-022 | Add workout history to Stats screen | ⬜ Pending | |
 | US-023 | Create Settings screen | ⬜ Pending | |
 | US-024 | Persist settings with AsyncStorage | ⬜ Pending | |
@@ -218,4 +218,12 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Files changed: src/screens/CompletionScreen.tsx, prd.json, progress.txt
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
+---
+## 2026-01-20 14:24 - US-021
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built Stats screen with streak, total workouts, total minutes, and weekly progress calendar using ProgressContext data
+- Files changed: src/screens/StatsScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+  - ESLint fails because no config file exists in the repo; lint script currently errors without setup
 ---
