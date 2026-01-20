@@ -1,5 +1,8 @@
 # Ralph Progress Log - Stay Flexy App
 
+## Codebase Patterns
+- Navigation lives in `src/navigation/RootNavigator.tsx`, with the Today tab hosting a nested workout stack.
+
 ## Status: Not Started
 
 ---
@@ -59,4 +62,28 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Files changed: prd.json, progress.txt
 - **Learnings for future iterations:**
   - None yet
+---
+
+## 2026-01-20 12:14 - US-002
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added exercise data constants with types for exercises and workout config
+- Files changed: AGENTS.md, src/data/exercises.ts, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - ESLint fails because no config file exists in repo; lint script currently errors without setup
+---
+
+## 2026-01-20 12:17 - US-003
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added app theme design tokens (colors, typography, spacing, radius) in shared theme module
+- Files changed: src/theme/index.ts, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---
+
+## 2026-01-20 12:22 - US-004
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented bottom tab navigation with a nested workout stack and placeholder screens
+- Files changed: App.tsx, src/navigation/RootNavigator.tsx, src/screens/CompletionScreen.tsx, src/screens/ExerciseScreen.tsx, src/screens/HomeScreen.tsx, src/screens/ProgramScreen.tsx, src/screens/SettingsScreen.tsx, src/screens/StatsScreen.tsx, src/screens/WorkoutOverviewScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
 ---

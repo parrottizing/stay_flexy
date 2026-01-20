@@ -41,3 +41,5 @@ npm run dev
 - Memory persists via git history, `progress.txt`, and `prd.json`
 - Stories should be small enough to complete in one context window
 - Always update AGENTS.md with discovered patterns for future iterations
+- `npm run lint` currently fails because no ESLint config exists in the repo
+- Navigation is defined in `src/navigation/RootNavigator.tsx`, with the Today tab hosting the workout flow stack
