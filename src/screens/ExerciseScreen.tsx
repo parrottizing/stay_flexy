@@ -2,39 +2,51 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { exercises } from '../data/exercises';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
 
-const SET_DURATION = 30;
-const REST_DURATION = 40;
-const TOTAL_SETS = 3;
 const RING_SIZE = 220;
 const RING_STROKE = 10;
 const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation();
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
-  const activeDuration = isResting ? REST_DURATION : SET_DURATION;
+  const currentExercise = exercises[currentExerciseIndex];
+  const totalSets = currentExercise.sets;
+  const totalExercises = exercises.length;
+  const activeDuration = isResting ? currentExercise.restDuration : currentExercise.durationPerSet;
   const handleComplete = useCallback(() => {
     if (!isResting) {
       setIsResting(true);
       return;
     }
 
-    if (currentSet < TOTAL_SETS) {
-      setCurrentSet((prev) => Math.min(prev + 1, TOTAL_SETS));
+    if (currentSet < totalSets) {
+      setCurrentSet((prev) => Math.min(prev + 1, totalSets));
       setIsResting(false);
+      return;
     }
-  }, [currentSet, isResting]);
+
+    if (currentExerciseIndex < totalExercises - 1) {
+      setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
+      setCurrentSet(1);
+      setIsResting(false);
+      return;
+    }
+
+    navigation.navigate('Completion' as never);
+  }, [currentExerciseIndex, currentSet, isResting, navigation, totalExercises, totalSets]);
 
   const { timeRemaining, isPaused, pause, resume, start } = useTimer(activeDuration, handleComplete);
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     start();
-  }, [start, isResting, currentSet]);
+  }, [start, isResting, currentExerciseIndex, currentSet]);
 
   useEffect(() => {
     const remaining = Math.max(0, Math.min(1, timeRemaining / activeDuration));
@@ -67,10 +79,10 @@ export default function ExerciseScreen() {
   );
 
   const ringColor = isResting ? colors.gray400 : colors.primary;
-  const title = isResting ? 'REST' : 'Pigeon Stretch';
+  const title = isResting ? 'REST' : currentExercise.name;
   const subtitle = isResting
     ? 'Breathe deeply and reset for the next set.'
-    : 'Sink into the hips and keep the spine long.';
+    : currentExercise.instruction;
 
   return (
     <View style={styles.container}>
@@ -99,10 +111,10 @@ export default function ExerciseScreen() {
 
         <View style={styles.indicators}>
           <View style={styles.indicatorPill}>
-            <Text style={styles.indicatorText}>{`Set ${currentSet} of ${TOTAL_SETS}`}</Text>
+            <Text style={styles.indicatorText}>{`Set ${currentSet} of ${totalSets}`}</Text>
           </View>
           <View style={styles.indicatorPill}>
-            <Text style={styles.indicatorText}>Exercise 3 of 5</Text>
+            <Text style={styles.indicatorText}>{`Exercise ${currentExerciseIndex + 1} of ${totalExercises}`}</Text>
           </View>
         </View>
 
