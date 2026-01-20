@@ -44,3 +44,4 @@ npm run dev
 - ESLint config lives in `.eslintrc.js` (extends `eslint-config-universe`) with `parserOptions.project` pointing at `tsconfig.json`
 - Navigation is defined in `src/navigation/RootNavigator.tsx`, with the Today tab hosting the workout flow stack
 - Progress state persists via `src/context/ProgressContext.tsx` using AsyncStorage key `stay-flexy-progress-v1` and the provider wraps `App.tsx`
+- Settings state persists via `src/context/SettingsContext.tsx` using AsyncStorage key `stay-flexy-settings-v1` and the provider wraps `App.tsx`

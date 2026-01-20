@@ -1,12 +1,11 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { useState } from 'react';
 import { useProgress } from '../context/ProgressContext';
+import { useSettings } from '../context/SettingsContext';
 import { colors, radius, spacing, typography } from '../theme';
 
 export default function SettingsScreen() {
   const { resetProgress } = useProgress();
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [vibrationEnabled, setVibrationEnabled] = useState(true);
+  const { soundEnabled, vibrationEnabled, setSoundEnabled, setVibrationEnabled } = useSettings();
   const appVersion = getAppVersion();
 
   const handleReset = () => {

@@ -4,6 +4,7 @@ import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { exercises } from '../data/exercises';
+import { useSettings } from '../context/SettingsContext';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -17,6 +18,7 @@ export default function ExerciseScreen() {
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(0);
+  const { soundEnabled } = useSettings();
   const soundRef = useRef<Audio.Sound | null>(null);
   const elapsedSecondsRef = useRef(0);
   const currentExercise = exercises[currentExerciseIndex];
@@ -53,6 +55,9 @@ export default function ExerciseScreen() {
   }, []);
 
   const playCue = useCallback(async () => {
+    if (!soundEnabled) {
+      return;
+    }
     const sound = soundRef.current;
     if (!sound) {
       return;
@@ -63,7 +68,7 @@ export default function ExerciseScreen() {
     } catch (error) {
       console.warn('Failed to play audio cue', error);
     }
-  }, []);
+  }, [soundEnabled]);
   const handleComplete = useCallback(() => {
     void playCue();
     if (!isResting) {

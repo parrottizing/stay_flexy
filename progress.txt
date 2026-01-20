@@ -3,6 +3,7 @@
 ## Codebase Patterns
 - Navigation lives in `src/navigation/RootNavigator.tsx`, with the Today tab hosting a nested workout stack.
 - Progress state persistence is handled in `src/context/ProgressContext.tsx` with AsyncStorage key `stay-flexy-progress-v1`.
+- Settings state persistence is handled in `src/context/SettingsContext.tsx` with AsyncStorage key `stay-flexy-settings-v1`.
 - ESLint is configured via `.eslintrc.js` using `eslint-config-universe` with `parserOptions.project` set to `tsconfig.json`.
 
 ## Status: Not Started
@@ -42,8 +43,8 @@ Stories: 1/30 completed
 | US-020 | Update Completion screen with progress data | ⬜ Pending | |
 | US-021 | Create Stats screen | ✅ Done | |
 | US-022 | Add workout history to Stats screen | ⬜ Pending | |
-| US-023 | Create Settings screen | ⬜ Pending | |
-| US-024 | Persist settings with AsyncStorage | ⬜ Pending | |
+| US-023 | Create Settings screen | ✅ Done | |
+| US-024 | Persist settings with AsyncStorage | ✅ Done | |
 | US-025 | Create Program screen placeholder | ⬜ Pending | |
 | US-026 | Generate exercise illustrations | ⬜ Pending | |
 | US-027 | Integrate exercise illustrations into screens | ⬜ Pending | |
@@ -244,4 +245,13 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Files changed: src/screens/SettingsScreen.tsx, prd.json, progress.txt
 - **Learnings for future iterations:**
   - None yet
+---
+## 2026-01-20 14:38 - US-024
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Persisted sound/vibration settings with AsyncStorage and added SettingsContext provider
+- Wired Settings toggles to persisted context and gated exercise audio cues by sound setting
+- Files changed: AGENTS.md, App.tsx, prd.json, progress.txt, src/context/SettingsContext.tsx, src/screens/ExerciseScreen.tsx, src/screens/SettingsScreen.tsx
+- **Learnings for future iterations:**
+  - Settings persistence uses AsyncStorage key `stay-flexy-settings-v1` in `src/context/SettingsContext.tsx`
+  - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
