@@ -2,6 +2,7 @@
 
 ## Codebase Patterns
 - Navigation lives in `src/navigation/RootNavigator.tsx`, with the Today tab hosting a nested workout stack.
+- Progress state persistence is handled in `src/context/ProgressContext.tsx` with AsyncStorage key `stay-flexy-progress-v1`.
 
 ## Status: Not Started
 
@@ -203,4 +204,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Files changed: src/context/ProgressContext.tsx, prd.json, progress.txt
 - **Learnings for future iterations:**
   - None yet
+---
+## 2026-01-20 14:16 - US-019
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added AsyncStorage hydration and persistence for progress data and ensured provider mounts at app start
+- Files changed: AGENTS.md, App.tsx, src/context/ProgressContext.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - Progress state persistence uses AsyncStorage key `stay-flexy-progress-v1` in `src/context/ProgressContext.tsx`
 ---

@@ -43,3 +43,4 @@ npm run dev
 - Always update AGENTS.md with discovered patterns for future iterations
 - `npm run lint` currently fails because no ESLint config exists in the repo
 - Navigation is defined in `src/navigation/RootNavigator.tsx`, with the Today tab hosting the workout flow stack
+- Progress state persists via `src/context/ProgressContext.tsx` using AsyncStorage key `stay-flexy-progress-v1` and the provider wraps `App.tsx`

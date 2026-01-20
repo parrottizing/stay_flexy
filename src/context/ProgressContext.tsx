@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type WorkoutRecord = {
   date: string;
@@ -28,6 +29,14 @@ type ProgressContextValue = {
 };
 
 const ProgressContext = createContext<ProgressContextValue | undefined>(undefined);
+const PROGRESS_STORAGE_KEY = 'stay-flexy-progress-v1';
+
+type StoredProgress = {
+  currentStreak: number;
+  totalWorkouts: number;
+  totalMinutes: number;
+  workoutHistory: WorkoutRecord[];
+};
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear();
@@ -67,11 +76,83 @@ const getStreakFromHistory = (history: WorkoutRecord[]) => {
   return streak;
 };
 
+const parseStoredProgress = (value: string | null): StoredProgress | null => {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(value) as Partial<StoredProgress>;
+    const workoutHistory = Array.isArray(parsed.workoutHistory) ? parsed.workoutHistory : [];
+    const currentStreak =
+      typeof parsed.currentStreak === 'number' ? parsed.currentStreak : getStreakFromHistory(workoutHistory);
+    const totalWorkouts = typeof parsed.totalWorkouts === 'number' ? parsed.totalWorkouts : workoutHistory.length;
+    const totalMinutes = typeof parsed.totalMinutes === 'number' ? parsed.totalMinutes : 0;
+
+    return {
+      currentStreak,
+      totalWorkouts,
+      totalMinutes,
+      workoutHistory,
+    };
+  } catch (error) {
+    console.warn('Failed to parse progress data', error);
+    return null;
+  }
+};
+
 export const ProgressProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [workoutHistory, setWorkoutHistory] = useState<WorkoutRecord[]>([]);
   const [currentStreak, setCurrentStreak] = useState(0);
   const [totalWorkouts, setTotalWorkouts] = useState(0);
   const [totalMinutes, setTotalMinutes] = useState(0);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+    const loadProgress = async () => {
+      try {
+        const stored = await AsyncStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (!isActive) {
+          return;
+        }
+        const parsed = parseStoredProgress(stored);
+        if (parsed) {
+          setWorkoutHistory(parsed.workoutHistory);
+          setCurrentStreak(parsed.currentStreak);
+          setTotalWorkouts(parsed.totalWorkouts);
+          setTotalMinutes(parsed.totalMinutes);
+        }
+      } catch (error) {
+        console.warn('Failed to load progress data', error);
+      } finally {
+        if (isActive) {
+          setIsHydrated(true);
+        }
+      }
+    };
+
+    loadProgress();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) {
+      return;
+    }
+    const payload: StoredProgress = {
+      currentStreak,
+      totalWorkouts,
+      totalMinutes,
+      workoutHistory,
+    };
+    AsyncStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload)).catch((error) => {
+      console.warn('Failed to save progress data', error);
+    });
+  }, [currentStreak, totalWorkouts, totalMinutes, workoutHistory, isHydrated]);
 
   const addWorkout = useCallback((record: WorkoutRecord) => {
     setWorkoutHistory((prev) => {
