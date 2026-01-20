@@ -103,3 +103,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 12:30 - US-007
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added weekly progress calendar UI with Mon-Sun row, completed checkmarks, and current-day highlight on Home screen
+- Files changed: src/screens/HomeScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---

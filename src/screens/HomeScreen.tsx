@@ -2,15 +2,54 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { colors, radius, spacing, typography } from '../theme';
 
+const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const completedDays = [0, 2];
+
 export default function HomeScreen() {
   const navigation = useNavigation();
   const greeting = getGreeting();
+  const todayIndex = getTodayIndex();
+  const completedCount = completedDays.length;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{greeting}</Text>
         <Text style={styles.subtitle}>Ready for your daily flow?</Text>
+      </View>
+
+      <View style={styles.progressSection}>
+        <View style={styles.progressHeader}>
+          <Text style={styles.progressLabel}>WEEKLY PROGRESS</Text>
+          <Text style={styles.progressCount}>{completedCount}/7</Text>
+        </View>
+        <View style={styles.progressRow}>
+          {weekDays.map((day, index) => {
+            const isToday = index === todayIndex;
+            const isCompleted = completedDays.includes(index);
+
+            return (
+              <View key={day} style={styles.progressDay}>
+                <View
+                  style={[
+                    styles.dayCircle,
+                    isToday && styles.dayCircleToday,
+                    isCompleted && styles.dayCircleComplete,
+                  ]}
+                >
+                  {isCompleted ? (
+                    <Text style={styles.dayCheck}>✓</Text>
+                  ) : (
+                    <Text style={[styles.dayText, isToday && styles.dayTextToday]}>
+                      {day[0]}
+                    </Text>
+                  )}
+                </View>
+                <Text style={styles.dayLabel}>{day}</Text>
+              </View>
+            );
+          })}
+        </View>
       </View>
 
       <View style={styles.sessionCard}>
@@ -46,6 +85,11 @@ const getGreeting = () => {
   return 'Good evening';
 };
 
+const getTodayIndex = () => {
+  const nativeIndex = new Date().getDay();
+  return (nativeIndex + 6) % 7;
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -62,6 +106,70 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: spacing.xs,
     ...typography.body,
+  },
+  progressSection: {
+    marginBottom: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  progressLabel: {
+    ...typography.caption,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  progressCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.gray500,
+  },
+  progressRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  progressDay: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  dayCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.gray100,
+  },
+  dayCircleToday: {
+    backgroundColor: colors.primary,
+  },
+  dayCircleComplete: {
+    backgroundColor: colors.primary,
+  },
+  dayText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.gray500,
+  },
+  dayTextToday: {
+    color: colors.white,
+  },
+  dayCheck: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.white,
+  },
+  dayLabel: {
+    marginTop: spacing.xs,
+    fontSize: 11,
+    color: colors.gray400,
   },
   sessionCard: {
     backgroundColor: colors.gray100,
