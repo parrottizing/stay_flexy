@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { CardStyleInterpolators, createStackNavigator } from '@react-navigation/stack';
 
@@ -59,7 +59,17 @@ export default function RootNavigator() {
           },
         })}
       >
-        <Tab.Screen name="Today" component={WorkoutStack} />
+        <Tab.Screen
+          name="Today"
+          component={WorkoutStack}
+          options={({ route }) => {
+            const routeName = getFocusedRouteNameFromRoute(route) ?? 'Splash';
+            const hideTabs = ['WorkoutOverview', 'Exercise', 'Completion'].includes(routeName);
+            return {
+              tabBarStyle: hideTabs ? { display: 'none' } : undefined,
+            };
+          }}
+        />
         <Tab.Screen name="Program" component={ProgramScreen} />
         <Tab.Screen name="Stats" component={StatsScreen} />
         <Tab.Screen name="Settings" component={SettingsScreen} />

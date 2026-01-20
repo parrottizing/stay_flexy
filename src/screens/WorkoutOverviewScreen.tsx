@@ -59,10 +59,10 @@ export default function WorkoutOverviewScreen() {
 }
 
 const renderThumbnail = (exercise: Exercise) => {
-  if (exercise.image) {
+  if (exercise.image != null) {
     return (
       <View style={styles.thumbnail}>
-        <Image source={exercise.image} style={styles.thumbnailImage} resizeMode="contain" />
+        <Image source={exercise.image} style={styles.thumbnailImage} resizeMode="cover" />
       </View>
     );
   }
@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   thumbnailImage: {
-    width: 36,
-    height: 36,
+    width: '100%',
+    height: '100%',
   },
   thumbnailPlaceholder: {
     backgroundColor: colors.gray100,

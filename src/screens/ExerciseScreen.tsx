@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Exercise, exercises } from '../data/exercises';
 import { useSettings } from '../context/SettingsContext';
 import { useTimer } from '../hooks/useTimer';
@@ -201,13 +201,39 @@ export default function ExerciseScreen() {
     );
   }, [completedExercises, currentExerciseIndex, navigation, reset, totalExercises]);
 
+  const handleExit = useCallback(() => {
+    Alert.alert(
+      'Exit workout?',
+      'Your current set will be lost.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Exit',
+          style: 'destructive',
+          onPress: () => navigation.goBack(),
+        },
+      ],
+    );
+  }, [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        handleExit();
+        return true;
+      });
+
+      return () => subscription.remove();
+    }, [handleExit]),
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Pressable
             style={styles.backButton}
-            onPress={() => navigation.goBack()}
+            onPress={handleExit}
           >
             <Ionicons name="chevron-back" size={20} color={colors.gray500} />
             <Text style={styles.backLabel}>Back</Text>
@@ -486,7 +512,7 @@ const styles = StyleSheet.create({
 });
 
 const renderIllustration = (image: Exercise['image'], exercise: Exercise) => {
-  if (image) {
+  if (image != null) {
     return (
       <View style={styles.illustration}>
         <Image source={image} style={styles.illustrationImage} resizeMode="cover" />
