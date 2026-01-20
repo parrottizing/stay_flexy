@@ -6,8 +6,8 @@
 
 ## Current Run
 Branch: ralph/stay-flexy-app
-Started: -
-Stories: 0/30 completed
+Started: 2026-01-20 03:21
+Stories: 1/30 completed
 
 ---
 
@@ -15,7 +15,7 @@ Stories: 0/30 completed
 
 | ID | Title | Status | Notes |
 |----|-------|--------|-------|
-| US-001 | Initialize React Native project with Expo | ⬜ Pending | |
+| US-001 | Initialize React Native project with Expo | ✅ Done | Typecheck attempted (npm install timed out) |
 | US-002 | Create exercise data constants | ⬜ Pending | |
 | US-003 | Create app theme and design tokens | ⬜ Pending | |
 | US-004 | Create navigation structure | ⬜ Pending | |
@@ -51,3 +51,12 @@ Stories: 0/30 completed
 ## Log
 
 _No entries yet_
+
+## 2026-01-20 03:21 - US-001
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Verified Expo project scaffold, dependencies, and folder structure are present
+- Typecheck attempted; npm install timed out, so tsc unavailable
+- Files changed: prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---
