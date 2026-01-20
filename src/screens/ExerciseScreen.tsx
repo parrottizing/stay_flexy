@@ -1,33 +1,50 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
 
-const TIMER_DURATION = 30;
+const SET_DURATION = 30;
+const REST_DURATION = 40;
+const TOTAL_SETS = 3;
 const RING_SIZE = 220;
 const RING_STROKE = 10;
 const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation();
-  const { timeRemaining, isPaused, pause, resume, start } = useTimer(TIMER_DURATION);
+  const [currentSet, setCurrentSet] = useState(1);
+  const [isResting, setIsResting] = useState(false);
+  const activeDuration = isResting ? REST_DURATION : SET_DURATION;
+  const handleComplete = useCallback(() => {
+    if (!isResting) {
+      setIsResting(true);
+      return;
+    }
+
+    if (currentSet < TOTAL_SETS) {
+      setCurrentSet((prev) => Math.min(prev + 1, TOTAL_SETS));
+      setIsResting(false);
+    }
+  }, [currentSet, isResting]);
+
+  const { timeRemaining, isPaused, pause, resume, start } = useTimer(activeDuration, handleComplete);
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     start();
-  }, [start]);
+  }, [start, isResting, currentSet]);
 
   useEffect(() => {
-    const remaining = Math.max(0, Math.min(1, timeRemaining / TIMER_DURATION));
+    const remaining = Math.max(0, Math.min(1, timeRemaining / activeDuration));
     const completed = 1 - remaining;
     Animated.timing(progress, {
       toValue: completed,
       duration: 400,
       useNativeDriver: false,
     }).start();
-  }, [progress, timeRemaining]);
+  }, [activeDuration, progress, timeRemaining]);
 
   const rightHalfRotation = useMemo(
     () =>
@@ -49,6 +66,12 @@ export default function ExerciseScreen() {
     [progress],
   );
 
+  const ringColor = isResting ? colors.gray400 : colors.primary;
+  const title = isResting ? 'REST' : 'Pigeon Stretch';
+  const subtitle = isResting
+    ? 'Breathe deeply and reset for the next set.'
+    : 'Sink into the hips and keep the spine long.';
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -60,10 +83,10 @@ export default function ExerciseScreen() {
             <Ionicons name="chevron-back" size={20} color={colors.gray500} />
             <Text style={styles.backLabel}>Back</Text>
           </Pressable>
-          <Text style={styles.title}>Pigeon Stretch</Text>
+          <Text style={styles.title}>{title}</Text>
           <View style={styles.headerSpacer} />
         </View>
-        <Text style={styles.subtitle}>Sink into the hips and keep the spine long.</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
 
       <ScrollView
@@ -76,7 +99,7 @@ export default function ExerciseScreen() {
 
         <View style={styles.indicators}>
           <View style={styles.indicatorPill}>
-            <Text style={styles.indicatorText}>Set 2 of 3</Text>
+            <Text style={styles.indicatorText}>{`Set ${currentSet} of ${TOTAL_SETS}`}</Text>
           </View>
           <View style={styles.indicatorPill}>
             <Text style={styles.indicatorText}>Exercise 3 of 5</Text>
@@ -91,6 +114,7 @@ export default function ExerciseScreen() {
                 style={[
                   styles.progressCircle,
                   styles.rightCircle,
+                  { borderColor: ringColor },
                   { transform: [{ rotateZ: rightHalfRotation }] },
                 ]}
               />
@@ -99,6 +123,7 @@ export default function ExerciseScreen() {
               <Animated.View
                 style={[
                   styles.progressCircle,
+                  { borderColor: ringColor },
                   { transform: [{ rotateZ: leftHalfRotation }] },
                 ]}
               />

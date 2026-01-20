@@ -151,3 +151,13 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 13:18 - US-013
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added rest mode between sets with 40s timer, REST header text, and alternate ring color
+- Auto-starts next set after rest for sets 1-2; final rest currently stops pending exercise progression work
+- Files changed: src/screens/ExerciseScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - Rest state is driven by `isResting` + `currentSet` in `src/screens/ExerciseScreen.tsx` and uses `useTimer` onComplete to switch phases
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
