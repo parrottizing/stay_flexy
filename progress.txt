@@ -169,3 +169,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 13:23 - US-015
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added chime audio asset and playback via expo-av on set/rest transitions
+- Files changed: assets/audio/chime.wav, src/screens/ExerciseScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---

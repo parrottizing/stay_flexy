@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { exercises } from '../data/exercises';
@@ -15,11 +16,54 @@ export default function ExerciseScreen() {
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
+  const soundRef = useRef<Audio.Sound | null>(null);
   const currentExercise = exercises[currentExerciseIndex];
   const totalSets = currentExercise.sets;
   const totalExercises = exercises.length;
   const activeDuration = isResting ? currentExercise.restDuration : currentExercise.durationPerSet;
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadSound = async () => {
+      try {
+        const { sound } = await Audio.Sound.createAsync(
+          require('../../assets/audio/chime.wav'),
+        );
+        if (!isMounted) {
+          await sound.unloadAsync();
+          return;
+        }
+        soundRef.current = sound;
+      } catch (error) {
+        console.warn('Failed to load audio cue', error);
+      }
+    };
+
+    loadSound();
+
+    return () => {
+      isMounted = false;
+      if (soundRef.current) {
+        soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+    };
+  }, []);
+
+  const playCue = useCallback(async () => {
+    const sound = soundRef.current;
+    if (!sound) {
+      return;
+    }
+    try {
+      await sound.setPositionAsync(0);
+      await sound.playAsync();
+    } catch (error) {
+      console.warn('Failed to play audio cue', error);
+    }
+  }, []);
   const handleComplete = useCallback(() => {
+    void playCue();
     if (!isResting) {
       setIsResting(true);
       return;
@@ -39,7 +83,15 @@ export default function ExerciseScreen() {
     }
 
     navigation.navigate('Completion' as never);
-  }, [currentExerciseIndex, currentSet, isResting, navigation, totalExercises, totalSets]);
+  }, [
+    currentExerciseIndex,
+    currentSet,
+    isResting,
+    navigation,
+    playCue,
+    totalExercises,
+    totalSets,
+  ]);
 
   const { timeRemaining, isPaused, pause, resume, start } = useTimer(activeDuration, handleComplete);
   const progress = useRef(new Animated.Value(0)).current;
