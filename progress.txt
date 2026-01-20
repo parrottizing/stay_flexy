@@ -3,6 +3,7 @@
 ## Codebase Patterns
 - Navigation lives in `src/navigation/RootNavigator.tsx`, with the Today tab hosting a nested workout stack.
 - Progress state persistence is handled in `src/context/ProgressContext.tsx` with AsyncStorage key `stay-flexy-progress-v1`.
+- ESLint is configured via `.eslintrc.js` using `eslint-config-universe` with `parserOptions.project` set to `tsconfig.json`.
 
 ## Status: Not Started
 
@@ -226,4 +227,13 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
   - ESLint fails because no config file exists in the repo; lint script currently errors without setup
+---
+
+## 2026-01-20 14:28 - US-022
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added workout history list to Stats screen with empty state and formatted date/duration
+- Added ESLint configuration so lint runs against TypeScript project
+- Files changed: .eslintrc.js, src/screens/StatsScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
 ---

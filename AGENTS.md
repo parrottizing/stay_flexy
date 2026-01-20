@@ -41,6 +41,6 @@ npm run dev
 - Memory persists via git history, `progress.txt`, and `prd.json`
 - Stories should be small enough to complete in one context window
 - Always update AGENTS.md with discovered patterns for future iterations
-- `npm run lint` currently fails because no ESLint config exists in the repo
+- ESLint config lives in `.eslintrc.js` (extends `eslint-config-universe`) with `parserOptions.project` pointing at `tsconfig.json`
 - Navigation is defined in `src/navigation/RootNavigator.tsx`, with the Today tab hosting the workout flow stack
 - Progress state persists via `src/context/ProgressContext.tsx` using AsyncStorage key `stay-flexy-progress-v1` and the provider wraps `App.tsx`

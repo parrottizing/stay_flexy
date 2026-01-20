@@ -1,14 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useProgress } from '../context/ProgressContext';
 import { colors, radius, spacing, typography } from '../theme';
 
 export default function StatsScreen() {
-  const { currentStreak, totalWorkouts, totalMinutes, getWeeklyProgress } = useProgress();
+  const { currentStreak, totalWorkouts, totalMinutes, getWeeklyProgress, workoutHistory } = useProgress();
   const weeklyProgress = getWeeklyProgress();
   const todayIndex = getTodayIndex();
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title}>Your progress</Text>
         <Text style={styles.subtitle}>See how your flexibility is building.</Text>
@@ -64,7 +64,40 @@ export default function StatsScreen() {
           })}
         </View>
       </View>
-    </View>
+
+      <View style={styles.historySection}>
+        <View style={styles.historyHeader}>
+          <Text style={styles.historyLabel}>WORKOUT HISTORY</Text>
+        </View>
+        {workoutHistory.length === 0 ? (
+          <View style={styles.historyEmpty}>
+            <Text style={styles.historyEmptyText}>No workouts yet</Text>
+          </View>
+        ) : (
+          <View style={styles.historyList}>
+            {workoutHistory.map((record, index) => (
+              <View
+                key={`${record.date}-${index}`}
+                style={[
+                  styles.historyItem,
+                  index === workoutHistory.length - 1 ? styles.historyItemLast : null,
+                ]}
+              >
+                <View>
+                  <Text style={styles.historyDate}>{formatDate(record.date)}</Text>
+                  <Text style={styles.historyMeta}>
+                    {`${record.exercisesCompleted} exercises`}
+                  </Text>
+                </View>
+                <Text style={styles.historyDuration}>
+                  {formatDuration(record.totalTime)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -75,11 +108,37 @@ const getTodayIndex = () => {
   return (nativeIndex + 6) % 7;
 };
 
+const formatDate = (dateKey: string) => {
+  const date = new Date(dateKey);
+  if (Number.isNaN(date.getTime())) {
+    return dateKey;
+  }
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+};
+
+const formatDuration = (totalSeconds: number) => {
+  if (!Number.isFinite(totalSeconds)) {
+    return '0 min';
+  }
+  const minutes = Math.round(totalSeconds / 60);
+  if (minutes <= 0) {
+    return `${Math.max(0, Math.round(totalSeconds))}s`;
+  }
+  return `${minutes} min`;
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.lg,
     backgroundColor: colors.white,
+  },
+  content: {
+    paddingBottom: spacing.xl,
   },
   header: {
     marginBottom: spacing.lg,
@@ -194,5 +253,59 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     fontSize: 11,
     color: colors.gray400,
+  },
+  historySection: {
+    marginTop: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+    padding: spacing.md,
+  },
+  historyHeader: {
+    marginBottom: spacing.sm,
+  },
+  historyLabel: {
+    ...typography.caption,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  historyEmpty: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  historyEmptyText: {
+    ...typography.body,
+    color: colors.gray400,
+  },
+  historyList: {
+    gap: spacing.sm,
+  },
+  historyItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.gray100,
+  },
+  historyItemLast: {
+    marginBottom: spacing.xs,
+  },
+  historyDate: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.black,
+  },
+  historyMeta: {
+    marginTop: spacing.xs,
+    fontSize: 12,
+    color: colors.gray500,
+  },
+  historyDuration: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.gray500,
   },
 });
