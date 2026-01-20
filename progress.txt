@@ -196,3 +196,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
   - dev-browser skill is not available in this session, so browser verification could not be performed
   - ESLint fails because no config file exists in the repo; lint script currently errors without setup
 ---
+
+## 2026-01-20 14:13 - US-018
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added progress context with workout history types, weekly progress helper, and reset logic
+- Files changed: src/context/ProgressContext.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---
