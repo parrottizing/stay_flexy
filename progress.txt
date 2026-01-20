@@ -212,3 +212,10 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - Progress state persistence uses AsyncStorage key `stay-flexy-progress-v1` in `src/context/ProgressContext.tsx`
 ---
+## 2026-01-20 14:20 - US-020
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Wired Completion screen to save workout records into ProgressContext and render the current streak.
+- Files changed: src/screens/CompletionScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---

@@ -1,19 +1,30 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useProgress } from '../context/ProgressContext';
 import { exercises } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
+
+const getDateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 export default function CompletionScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const { addWorkout, currentStreak } = useProgress();
+  const hasRecordedRef = useRef(false);
   const params = route.params as
     | { completedExercises?: number; totalExercises?: number; totalTimeSeconds?: number }
     | undefined;
   const totalExercises = params?.totalExercises ?? exercises.length;
   const completedExercises = params?.completedExercises ?? totalExercises;
   const totalTimeSeconds = params?.totalTimeSeconds ?? 0;
+  const skippedExercises = Math.max(0, totalExercises - completedExercises);
 
   const formattedTime = useMemo(() => {
     const minutes = Math.floor(totalTimeSeconds / 60);
@@ -26,6 +37,24 @@ export default function CompletionScreen() {
     }
     return `${minutes}m ${seconds}s`;
   }, [totalTimeSeconds]);
+
+  const streakLabel = useMemo(() => {
+    const days = currentStreak === 1 ? 'day' : 'days';
+    return `🔥 ${currentStreak} ${days} streak!`;
+  }, [currentStreak]);
+
+  useEffect(() => {
+    if (hasRecordedRef.current) {
+      return;
+    }
+    hasRecordedRef.current = true;
+    addWorkout({
+      date: getDateKey(new Date()),
+      exercisesCompleted: completedExercises,
+      totalTime: totalTimeSeconds,
+      skipped: skippedExercises,
+    });
+  }, [addWorkout, completedExercises, skippedExercises, totalTimeSeconds]);
 
   return (
     <View style={styles.container}>
@@ -48,6 +77,11 @@ export default function CompletionScreen() {
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>Total time</Text>
           <Text style={styles.summaryValue}>{formattedTime}</Text>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Current streak</Text>
+          <Text style={styles.streakValue}>{streakLabel}</Text>
         </View>
       </View>
 
@@ -116,6 +150,11 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     fontSize: 18,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  streakValue: {
+    fontSize: 16,
     fontWeight: '700',
     color: colors.black,
   },
