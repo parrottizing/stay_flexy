@@ -22,7 +22,7 @@ Stories: 1/30 completed
 | US-002 | Create exercise data constants | ⬜ Pending | |
 | US-003 | Create app theme and design tokens | ⬜ Pending | |
 | US-004 | Create navigation structure | ⬜ Pending | |
-| US-005 | Create splash screen | ⬜ Pending | |
+| US-005 | Create splash screen | ✅ Done | |
 | US-006 | Create Home screen layout | ⬜ Pending | |
 | US-007 | Add weekly progress calendar to Home screen | ⬜ Pending | |
 | US-008 | Create Workout Overview screen | ⬜ Pending | |
@@ -84,6 +84,14 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - Implemented bottom tab navigation with a nested workout stack and placeholder screens
 - Files changed: App.tsx, src/navigation/RootNavigator.tsx, src/screens/CompletionScreen.tsx, src/screens/ExerciseScreen.tsx, src/screens/HomeScreen.tsx, src/screens/ProgramScreen.tsx, src/screens/SettingsScreen.tsx, src/screens/StatsScreen.tsx, src/screens/WorkoutOverviewScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
+## 2026-01-20 12:25 - US-005
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Added splash screen with turquoise diamond logo, tagline, and timed transition to Home
+- Set splash screen as initial route in the workout stack
+- Files changed: src/screens/SplashScreen.tsx, src/navigation/RootNavigator.tsx, prd.json, progress.txt
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---

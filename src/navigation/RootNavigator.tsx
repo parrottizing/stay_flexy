@@ -8,6 +8,7 @@ import ExerciseScreen from '../screens/ExerciseScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ProgramScreen from '../screens/ProgramScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import SplashScreen from '../screens/SplashScreen';
 import StatsScreen from '../screens/StatsScreen';
 import WorkoutOverviewScreen from '../screens/WorkoutOverviewScreen';
 import { colors } from '../theme';
@@ -17,7 +18,11 @@ const Stack = createStackNavigator();
 
 function WorkoutStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{ headerShown: false }}
+      initialRouteName="Splash"
+    >
+      <Stack.Screen name="Splash" component={SplashScreen} />
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="WorkoutOverview" component={WorkoutOverviewScreen} />
       <Stack.Screen name="Exercise" component={ExerciseScreen} />
