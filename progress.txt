@@ -95,3 +95,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+## 2026-01-20 12:27 - US-006
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built the Home screen layout with time-based greeting, session card, and Start Session button
+- Fixed Splash screen navigation typing to allow typecheck to pass
+- Files changed: src/screens/HomeScreen.tsx, src/screens/SplashScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
