@@ -255,3 +255,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
   - Settings persistence uses AsyncStorage key `stay-flexy-settings-v1` in `src/context/SettingsContext.tsx`
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 14:41 - US-025
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built the Program screen placeholder with current program card and coming-soon messaging
+- Files changed: src/screens/ProgramScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---
