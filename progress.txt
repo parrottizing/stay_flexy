@@ -126,3 +126,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 13:07 - US-010
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Implemented countdown timer hook with start/pause/resume/reset controls and onComplete callback
+- Files changed: src/hooks/useTimer.ts, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---
