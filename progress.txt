@@ -237,3 +237,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 14:35 - US-023
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built Settings screen with sound/vibration toggles, reset progress confirmation, and app version footer
+- Files changed: src/screens/SettingsScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - None yet
+---
