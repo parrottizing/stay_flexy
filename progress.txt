@@ -111,3 +111,11 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+## 2026-01-20 12:47 - US-008
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built the Workout Overview screen with exercise list, total duration, and start workout CTA
+- Added back navigation and visual placeholder icons for each exercise
+- Files changed: src/screens/WorkoutOverviewScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+---

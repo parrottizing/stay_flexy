@@ -1,11 +1,61 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { exercises } from '../data/exercises';
+import { colors, radius, spacing, typography } from '../theme';
 
 export default function WorkoutOverviewScreen() {
+  const navigation = useNavigation();
+  const totalSeconds = exercises.reduce((sum, exercise) => {
+    const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
+    return sum + exercise.sets * exercise.durationPerSet + restTime;
+  }, 0);
+  const totalMinutes = Math.ceil(totalSeconds / 60);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Workout Overview</Text>
-      <Text style={styles.subtitle}>Get ready for your flow.</Text>
+      <View style={styles.header}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.gray500} />
+          <Text style={styles.backLabel}>Back</Text>
+        </Pressable>
+        <Text style={styles.title}>Flexibility Flow</Text>
+        <Text style={styles.subtitle}>Your full-body stretch sequence.</Text>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {exercises.map((exercise) => (
+          <View key={exercise.id} style={styles.exerciseCard}>
+            <View style={styles.exerciseIcon}>
+              <Ionicons name="body-outline" size={22} color={colors.primary} />
+            </View>
+            <View style={styles.exerciseInfo}>
+              <Text style={styles.exerciseName}>{exercise.name}</Text>
+              <Text style={styles.exerciseMeta}>
+                {exercise.durationPerSet}s x {exercise.sets} sets
+              </Text>
+            </View>
+          </View>
+        ))}
+
+        <View style={styles.totalCard}>
+          <Text style={styles.totalLabel}>TOTAL DURATION</Text>
+          <Text style={styles.totalValue}>{totalMinutes} mins</Text>
+        </View>
+
+        <Pressable
+          style={styles.startButton}
+          onPress={() => navigation.navigate('Exercise' as never)}
+        >
+          <Text style={styles.startButtonText}>Start Workout</Text>
+        </Pressable>
+      </ScrollView>
     </View>
   );
 }
@@ -13,16 +63,99 @@ export default function WorkoutOverviewScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
     backgroundColor: colors.white,
+  },
+  header: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.md,
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginBottom: spacing.md,
+  },
+  backLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.gray500,
   },
   title: {
     ...typography.heading,
   },
   subtitle: {
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
     ...typography.body,
+  },
+  listContent: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xl,
+  },
+  exerciseCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.gray100,
+    marginBottom: spacing.md,
+  },
+  exerciseIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  exerciseInfo: {
+    flex: 1,
+  },
+  exerciseName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  exerciseMeta: {
+    marginTop: spacing.xs,
+    ...typography.body,
+  },
+  totalCard: {
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  totalLabel: {
+    ...typography.caption,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  totalValue: {
+    marginTop: spacing.sm,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  startButton: {
+    marginTop: spacing.lg,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  startButtonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 });
