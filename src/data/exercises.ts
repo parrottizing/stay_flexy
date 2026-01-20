@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from 'react-native';
+
 export type Exercise = {
   id: string;
   name: string;
@@ -5,6 +7,7 @@ export type Exercise = {
   sets: number;
   durationPerSet: number;
   restDuration: number;
+  image?: ImageSourcePropType;
 };
 
 export type WorkoutConfig = {
@@ -20,6 +23,7 @@ export const exercises: Exercise[] = [
     sets: 3,
     durationPerSet: 30,
     restDuration: 40,
+    image: require("../assets/images/hamstring.png"),
   },
   {
     id: "butterfly-stretch",
@@ -29,6 +33,7 @@ export const exercises: Exercise[] = [
     sets: 3,
     durationPerSet: 30,
     restDuration: 40,
+    image: require("../assets/images/butterfly.png"),
   },
   {
     id: "pancake-stretch",
@@ -38,6 +43,7 @@ export const exercises: Exercise[] = [
     sets: 3,
     durationPerSet: 30,
     restDuration: 40,
+    image: require("../assets/images/pancake.png"),
   },
   {
     id: "pigeon-stretch",
@@ -47,6 +53,7 @@ export const exercises: Exercise[] = [
     sets: 3,
     durationPerSet: 30,
     restDuration: 40,
+    image: require("../assets/images/pigeon.png"),
   },
   {
     id: "middle-split",
@@ -56,5 +63,6 @@ export const exercises: Exercise[] = [
     sets: 3,
     durationPerSet: 30,
     restDuration: 40,
+    image: require("../assets/images/middle-split.png"),
   },
 ];
