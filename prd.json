@@ -413,7 +413,7 @@
                 "Files named: hamstring.png, butterfly.png, pancake.png, pigeon.png, middle-split.png"
             ],
             "priority": 26,
-            "passes": false,
+            "passes": true,
             "notes": "Use generate_image tool to create illustrations"
         },
         {
