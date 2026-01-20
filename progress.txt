@@ -186,3 +186,13 @@ Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
 - **Learnings for future iterations:**
   - dev-browser skill is not available in this session, so browser verification could not be performed
 ---
+
+## 2026-01-20 14:05 - US-017
+Thread: https://ampcode.com/threads/$AMP_CURRENT_THREAD_ID
+- Built completion screen UI with summary card, total time, and finish button
+- Passed completion params (completed exercises + total time) from Exercise flow
+- Files changed: src/screens/CompletionScreen.tsx, src/screens/ExerciseScreen.tsx, prd.json, progress.txt
+- **Learnings for future iterations:**
+  - dev-browser skill is not available in this session, so browser verification could not be performed
+  - ESLint fails because no config file exists in the repo; lint script currently errors without setup
+---

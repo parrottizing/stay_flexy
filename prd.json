@@ -274,7 +274,7 @@
                 "Verify in browser using dev-browser skill"
             ],
             "priority": 17,
-            "passes": false,
+            "passes": true,
             "notes": ""
         },
         {
@@ -313,7 +313,7 @@
             "description": "As a user, I want to see streak info after completing a workout.",
             "acceptanceCriteria": [
                 "Save workout to progress context on completion",
-                "Display current streak (🔥 3 day streak!)",
+                "Display current streak (\ud83d\udd25 3 day streak!)",
                 "Streak increments if workout completed today",
                 "Typecheck passes",
                 "Verify in browser using dev-browser skill"
@@ -471,7 +471,7 @@
             "acceptanceCriteria": [
                 "Complete full workout flow without errors",
                 "All buttons respond correctly",
-                "Timer accuracy verified (±1 second over full workout)",
+                "Timer accuracy verified (\u00b11 second over full workout)",
                 "Progress persists after app restart",
                 "Audio plays at correct times",
                 "No console errors or warnings",

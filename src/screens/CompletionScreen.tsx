@@ -1,11 +1,65 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { exercises } from '../data/exercises';
+import { colors, radius, spacing, typography } from '../theme';
 
 export default function CompletionScreen() {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const params = route.params as
+    | { completedExercises?: number; totalExercises?: number; totalTimeSeconds?: number }
+    | undefined;
+  const totalExercises = params?.totalExercises ?? exercises.length;
+  const completedExercises = params?.completedExercises ?? totalExercises;
+  const totalTimeSeconds = params?.totalTimeSeconds ?? 0;
+
+  const formattedTime = useMemo(() => {
+    const minutes = Math.floor(totalTimeSeconds / 60);
+    const seconds = totalTimeSeconds % 60;
+    if (minutes === 0) {
+      return `${seconds}s`;
+    }
+    if (seconds === 0) {
+      return `${minutes}m`;
+    }
+    return `${minutes}m ${seconds}s`;
+  }, [totalTimeSeconds]);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Completion</Text>
-      <Text style={styles.subtitle}>Nice work finishing today&apos;s flow.</Text>
+      <View style={styles.hero}>
+        <View style={styles.badge}>
+          <Ionicons name="checkmark" size={28} color={colors.primary} />
+        </View>
+        <Text style={styles.title}>Workout Complete!</Text>
+        <Text style={styles.subtitle}>
+          You showed up for yourself today. Keep the streak alive.
+        </Text>
+      </View>
+
+      <View style={styles.summaryCard}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Exercises completed</Text>
+          <Text style={styles.summaryValue}>{`${completedExercises}/${totalExercises}`}</Text>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Total time</Text>
+          <Text style={styles.summaryValue}>{formattedTime}</Text>
+        </View>
+      </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.finishButton,
+          pressed ? styles.finishButtonPressed : null,
+        ]}
+        onPress={() => navigation.navigate('Home' as never)}
+      >
+        <Text style={styles.finishButtonText}>Finish</Text>
+      </Pressable>
     </View>
   );
 }
@@ -13,16 +67,75 @@ export default function CompletionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     padding: spacing.lg,
     backgroundColor: colors.white,
   },
+  hero: {
+    alignItems: 'center',
+    marginTop: spacing.xl,
+  },
+  badge: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.gray100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
   title: {
     ...typography.heading,
+    textAlign: 'center',
   },
   subtitle: {
     marginTop: spacing.sm,
     ...typography.body,
+    textAlign: 'center',
+  },
+  summaryCard: {
+    marginTop: spacing.xl,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.gray100,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  summaryLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.gray500,
+  },
+  summaryValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.gray200,
+  },
+  finishButton: {
+    marginTop: spacing.xl,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  finishButtonPressed: {
+    opacity: 0.85,
+  },
+  finishButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.white,
   },
 });

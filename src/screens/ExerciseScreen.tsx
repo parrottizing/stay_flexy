@@ -12,11 +12,13 @@ const RING_STROKE = 10;
 const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
+  const [completedExercises, setCompletedExercises] = useState(0);
   const soundRef = useRef<Audio.Sound | null>(null);
+  const elapsedSecondsRef = useRef(0);
   const currentExercise = exercises[currentExerciseIndex];
   const totalSets = currentExercise.sets;
   const totalExercises = exercises.length;
@@ -75,15 +77,26 @@ export default function ExerciseScreen() {
       return;
     }
 
+    const nextCompletedExercises = Math.min(completedExercises + 1, totalExercises);
+
     if (currentExerciseIndex < totalExercises - 1) {
       setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
       setCurrentSet(1);
       setIsResting(false);
+      setCompletedExercises(nextCompletedExercises);
       return;
     }
 
-    navigation.navigate('Completion' as never);
+    navigation.navigate(
+      'Completion' as never,
+      {
+        completedExercises: nextCompletedExercises,
+        totalExercises,
+        totalTimeSeconds: elapsedSecondsRef.current,
+      } as never,
+    );
   }, [
+    completedExercises,
     currentExerciseIndex,
     currentSet,
     isResting,
@@ -98,10 +111,22 @@ export default function ExerciseScreen() {
     handleComplete,
   );
   const progress = useRef(new Animated.Value(0)).current;
+  const previousTimeRef = useRef(timeRemaining);
 
   useEffect(() => {
     start();
   }, [start, isResting, currentExerciseIndex, currentSet]);
+
+  useEffect(() => {
+    const previousTime = previousTimeRef.current;
+    if (!isPaused && timeRemaining < previousTime) {
+      const delta = previousTime - timeRemaining;
+      if (delta > 0) {
+        elapsedSecondsRef.current += delta;
+      }
+    }
+    previousTimeRef.current = timeRemaining;
+  }, [isPaused, timeRemaining]);
 
   useEffect(() => {
     const remaining = Math.max(0, Math.min(1, timeRemaining / activeDuration));
@@ -155,13 +180,20 @@ export default function ExerciseScreen() {
               setCurrentSet(1);
               setIsResting(false);
             } else {
-              navigation.navigate('Completion' as never);
+              navigation.navigate(
+                'Completion' as never,
+                {
+                  completedExercises,
+                  totalExercises,
+                  totalTimeSeconds: elapsedSecondsRef.current,
+                } as never,
+              );
             }
           },
         },
       ],
     );
-  }, [currentExerciseIndex, navigation, reset, totalExercises]);
+  }, [completedExercises, currentExerciseIndex, navigation, reset, totalExercises]);
 
   return (
     <View style={styles.container}>
@@ -220,40 +252,41 @@ export default function ExerciseScreen() {
               />
             </View>
           </View>
-          <View style={styles.timerContent}>
-            {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
-            <Text style={styles.timerValue}>{timeRemaining}</Text>
-            <Text style={styles.timerLabel}>SECONDS</Text>
-          </View>
+        <View style={styles.timerContent}>
+          {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
+          <Text style={styles.timerValue}>{timeRemaining}</Text>
+          <Text style={styles.timerLabel}>SECONDS</Text>
         </View>
+      </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.pauseButton,
-            pressed ? styles.pauseButtonPressed : null,
-          ]}
-          onPress={() => {
-            if (isPaused) {
-              resume();
-            } else {
-              pause();
-            }
-          }}
-        >
-          <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
-        </Pressable>
+      <Pressable
+        style={({ pressed }) => [
+          styles.pauseButton,
+          pressed ? styles.pauseButtonPressed : null,
+        ]}
+        onPress={() => {
+          if (isPaused) {
+            resume();
+          } else {
+            pause();
+          }
+        }}
+      >
+        <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
+      </Pressable>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.skipButton,
-            pressed ? styles.skipButtonPressed : null,
-          ]}
-          onPress={handleSkipExercise}
-        >
-          <Text style={styles.skipButtonText}>Skip Exercise</Text>
-        </Pressable>
-      </ScrollView>
-    </View>
+      <Pressable
+        style={({ pressed }) => [
+          styles.skipButton,
+          pressed ? styles.skipButtonPressed : null,
+        ]}
+        onPress={handleSkipExercise}
+      >
+        <Text style={styles.skipButtonText}>Skip Exercise</Text>
+      </Pressable>
+
+    </ScrollView>
+  </View>
   );
 }
 
