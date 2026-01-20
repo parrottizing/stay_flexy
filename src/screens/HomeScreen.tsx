@@ -1,15 +1,23 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useProgress } from '../context/ProgressContext';
+import { exercises } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const completedDays = [0, 2];
 
 export default function HomeScreen() {
   const navigation = useNavigation();
+  const { currentStreak, getWeeklyProgress, totalWorkouts } = useProgress();
+  const weeklyProgress = getWeeklyProgress();
   const greeting = getGreeting();
   const todayIndex = getTodayIndex();
-  const completedCount = completedDays.length;
+  const completedCount = weeklyProgress.completedCount;
+  const totalSeconds = exercises.reduce((sum, exercise) => {
+    const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
+    return sum + exercise.sets * exercise.durationPerSet + restTime;
+  }, 0);
+  const totalMinutes = Math.ceil(totalSeconds / 60);
 
   return (
     <View style={styles.container}>
@@ -26,7 +34,7 @@ export default function HomeScreen() {
         <View style={styles.progressRow}>
           {weekDays.map((day, index) => {
             const isToday = index === todayIndex;
-            const isCompleted = completedDays.includes(index);
+            const isCompleted = weeklyProgress.days[index]?.isCompleted ?? false;
 
             return (
               <View key={day} style={styles.progressDay}>
@@ -55,7 +63,9 @@ export default function HomeScreen() {
       <View style={styles.sessionCard}>
         <Text style={styles.sessionLabel}>TODAY'S SESSION</Text>
         <Text style={styles.sessionTitle}>Flexibility Flow</Text>
-        <Text style={styles.sessionMeta}>5 exercises • 15 mins</Text>
+        <Text style={styles.sessionMeta}>
+          {exercises.length} exercises • {totalMinutes} mins
+        </Text>
         <Text style={styles.sessionDescription}>
           Loosen hips, hamstrings, and inner thighs with a guided sequence.
         </Text>
@@ -66,6 +76,14 @@ export default function HomeScreen() {
         >
           <Text style={styles.startButtonText}>Start Session</Text>
         </Pressable>
+        <View style={styles.streakRow}>
+          <Text style={styles.streakLabel}>Current streak</Text>
+          <Text style={styles.streakValue}>{currentStreak} days</Text>
+        </View>
+        <View style={styles.streakRow}>
+          <Text style={styles.streakLabel}>Total sessions</Text>
+          <Text style={styles.streakValue}>{totalWorkouts}</Text>
+        </View>
       </View>
     </View>
   );
@@ -198,6 +216,22 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     ...typography.body,
     color: colors.gray500,
+  },
+  streakRow: {
+    marginTop: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  streakLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.gray500,
+  },
+  streakValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.black,
   },
   startButton: {
     marginTop: spacing.lg,

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createStackNavigator } from '@react-navigation/stack';
+import { CardStyleInterpolators, createStackNavigator } from '@react-navigation/stack';
 
 import CompletionScreen from '../screens/CompletionScreen';
 import ExerciseScreen from '../screens/ExerciseScreen';
@@ -19,7 +19,10 @@ const Stack = createStackNavigator();
 function WorkoutStack() {
   return (
     <Stack.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        cardStyleInterpolator: CardStyleInterpolators.forFadeFromBottomAndroid,
+      }}
       initialRouteName="Splash"
     >
       <Stack.Screen name="Splash" component={SplashScreen} />

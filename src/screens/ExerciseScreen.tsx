@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { exercises } from '../data/exercises';
+import { Alert, Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Exercise, exercises } from '../data/exercises';
 import { useSettings } from '../context/SettingsContext';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
@@ -168,6 +168,7 @@ export default function ExerciseScreen() {
   const subtitle = isResting
     ? 'Breathe deeply and reset for the next set.'
     : currentExercise.instruction;
+  const illustration = isResting ? exercises[currentExerciseIndex].image : currentExercise.image;
 
   const handleSkipExercise = useCallback(() => {
     Alert.alert(
@@ -221,9 +222,7 @@ export default function ExerciseScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.illustration}>
-          <Text style={styles.illustrationLabel}>Illustration</Text>
-        </View>
+        {renderIllustration(illustration, currentExercise)}
 
         <View style={styles.indicators}>
           <View style={styles.indicatorPill}>
@@ -350,6 +349,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray100,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  illustrationImage: {
+    width: '100%',
+    height: '100%',
   },
   illustrationLabel: {
     ...typography.caption,
@@ -480,3 +484,19 @@ const styles = StyleSheet.create({
     color: colors.gray500,
   },
 });
+
+const renderIllustration = (image: Exercise['image'], exercise: Exercise) => {
+  if (image) {
+    return (
+      <View style={styles.illustration}>
+        <Image source={image} style={styles.illustrationImage} resizeMode="cover" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.illustration}>
+      <Text style={styles.illustrationLabel}>{exercise.name}</Text>
+    </View>
+  );
+};

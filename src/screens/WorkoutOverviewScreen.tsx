@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { exercises } from '../data/exercises';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Exercise, exercises } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 export default function WorkoutOverviewScreen() {
@@ -32,9 +32,7 @@ export default function WorkoutOverviewScreen() {
       >
         {exercises.map((exercise) => (
           <View key={exercise.id} style={styles.exerciseCard}>
-            <View style={styles.exerciseIcon}>
-              <Ionicons name="body-outline" size={22} color={colors.primary} />
-            </View>
+            {renderThumbnail(exercise)}
             <View style={styles.exerciseInfo}>
               <Text style={styles.exerciseName}>{exercise.name}</Text>
               <Text style={styles.exerciseMeta}>
@@ -59,6 +57,22 @@ export default function WorkoutOverviewScreen() {
     </View>
   );
 }
+
+const renderThumbnail = (exercise: Exercise) => {
+  if (exercise.image) {
+    return (
+      <View style={styles.thumbnail}>
+        <Image source={exercise.image} style={styles.thumbnailImage} resizeMode="contain" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+      <Ionicons name="body-outline" size={22} color={colors.primary} />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -102,7 +116,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gray100,
     marginBottom: spacing.md,
   },
-  exerciseIcon: {
+  thumbnail: {
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -112,6 +126,14 @@ const styles = StyleSheet.create({
     marginRight: spacing.md,
     borderWidth: 1,
     borderColor: colors.gray200,
+    overflow: 'hidden',
+  },
+  thumbnailImage: {
+    width: 36,
+    height: 36,
+  },
+  thumbnailPlaceholder: {
+    backgroundColor: colors.gray100,
   },
   exerciseInfo: {
     flex: 1,
