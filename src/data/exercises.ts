@@ -14,6 +14,38 @@ export type WorkoutConfig = {
   exercises: Exercise[];
 };
 
+const EXERCISES_PER_SESSION = 3;
+
+/**
+ * Get the exercises for the current training session.
+ * Uses a sliding window pattern that rotates through all exercises:
+ * - Session 0: exercises 1, 2, 3
+ * - Session 1: exercises 2, 3, 4
+ * - Session 2: exercises 3, 4, 5
+ * - Session 3: exercises 4, 5, 1
+ * - Session 4: exercises 5, 1, 2
+ * - Then repeats...
+ */
+export const getSessionExercises = (totalWorkouts: number): Exercise[] => {
+  const totalExercises = exercises.length;
+  const sessionNumber = totalWorkouts % totalExercises;
+
+  const sessionExercises: Exercise[] = [];
+  for (let i = 0; i < EXERCISES_PER_SESSION; i++) {
+    const exerciseIndex = (sessionNumber + i) % totalExercises;
+    sessionExercises.push(exercises[exerciseIndex]);
+  }
+
+  return sessionExercises;
+};
+
+/**
+ * Get the current session number (1-indexed for display)
+ */
+export const getSessionNumber = (totalWorkouts: number): number => {
+  return (totalWorkouts % exercises.length) + 1;
+};
+
 export const exercises: Exercise[] = [
   {
     id: "hamstring-stretch",

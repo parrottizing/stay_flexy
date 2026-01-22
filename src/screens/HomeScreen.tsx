@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useProgress } from '../context/ProgressContext';
-import { exercises } from '../data/exercises';
+import { getSessionExercises, getSessionNumber } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -13,11 +13,15 @@ export default function HomeScreen() {
   const greeting = getGreeting();
   const todayIndex = getTodayIndex();
   const completedCount = weeklyProgress.completedCount;
-  const totalSeconds = exercises.reduce((sum, exercise) => {
+
+  const sessionExercises = getSessionExercises(totalWorkouts);
+  const sessionNumber = getSessionNumber(totalWorkouts);
+  const totalSeconds = sessionExercises.reduce((sum, exercise) => {
     const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
     return sum + exercise.sets * exercise.durationPerSet + restTime;
   }, 0);
   const totalMinutes = Math.ceil(totalSeconds / 60);
+  const exerciseNames = sessionExercises.map(e => e.name).join(', ');
 
   return (
     <View style={styles.container}>
@@ -62,12 +66,12 @@ export default function HomeScreen() {
 
       <View style={styles.sessionCard}>
         <Text style={styles.sessionLabel}>TODAY'S SESSION</Text>
-        <Text style={styles.sessionTitle}>Flexibility Flow</Text>
+        <Text style={styles.sessionTitle}>Session {sessionNumber}</Text>
         <Text style={styles.sessionMeta}>
-          {exercises.length} exercises • {totalMinutes} mins
+          {sessionExercises.length} exercises • {totalMinutes} mins
         </Text>
         <Text style={styles.sessionDescription}>
-          Loosen hips, hamstrings, and inner thighs with a guided sequence.
+          {exerciseNames}
         </Text>
 
         <Pressable

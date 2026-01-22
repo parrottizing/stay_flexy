@@ -1,12 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Exercise, exercises } from '../data/exercises';
+import { useProgress } from '../context/ProgressContext';
+import { Exercise, getSessionExercises, getSessionNumber } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 export default function WorkoutOverviewScreen() {
   const navigation = useNavigation();
-  const totalSeconds = exercises.reduce((sum, exercise) => {
+  const { totalWorkouts } = useProgress();
+  const sessionExercises = getSessionExercises(totalWorkouts);
+  const sessionNumber = getSessionNumber(totalWorkouts);
+
+  const totalSeconds = sessionExercises.reduce((sum, exercise) => {
     const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
     return sum + exercise.sets * exercise.durationPerSet + restTime;
   }, 0);
@@ -22,15 +27,15 @@ export default function WorkoutOverviewScreen() {
           <Ionicons name="chevron-back" size={22} color={colors.gray500} />
           <Text style={styles.backLabel}>Back</Text>
         </Pressable>
-        <Text style={styles.title}>Flexibility Flow</Text>
-        <Text style={styles.subtitle}>Your full-body stretch sequence.</Text>
+        <Text style={styles.title}>Session {sessionNumber}</Text>
+        <Text style={styles.subtitle}>Your stretch sequence for today.</Text>
       </View>
 
       <ScrollView
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       >
-        {exercises.map((exercise) => (
+        {sessionExercises.map((exercise) => (
           <View key={exercise.id} style={styles.exerciseCard}>
             {renderThumbnail(exercise)}
             <View style={styles.exerciseInfo}>

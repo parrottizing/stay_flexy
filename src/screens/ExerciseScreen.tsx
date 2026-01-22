@@ -3,8 +3,9 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Exercise, exercises } from '../data/exercises';
+import { useProgress } from '../context/ProgressContext';
 import { useSettings } from '../context/SettingsContext';
+import { Exercise, getSessionExercises } from '../data/exercises';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -14,6 +15,9 @@ const RING_RADIUS = RING_SIZE / 2;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation<any>();
+  const { totalWorkouts } = useProgress();
+  const sessionExercises = getSessionExercises(totalWorkouts);
+
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
@@ -21,9 +25,9 @@ export default function ExerciseScreen() {
   const { soundEnabled } = useSettings();
   const soundRef = useRef<Audio.Sound | null>(null);
   const elapsedSecondsRef = useRef(0);
-  const currentExercise = exercises[currentExerciseIndex];
+  const currentExercise = sessionExercises[currentExerciseIndex];
   const totalSets = currentExercise.sets;
-  const totalExercises = exercises.length;
+  const totalExercises = sessionExercises.length;
   const activeDuration = isResting ? currentExercise.restDuration : currentExercise.durationPerSet;
 
   useEffect(() => {
@@ -168,7 +172,7 @@ export default function ExerciseScreen() {
   const subtitle = isResting
     ? 'Breathe deeply and reset for the next set.'
     : currentExercise.instruction;
-  const illustration = isResting ? exercises[currentExerciseIndex].image : currentExercise.image;
+  const illustration = isResting ? sessionExercises[currentExerciseIndex].image : currentExercise.image;
 
   const handleSkipExercise = useCallback(() => {
     Alert.alert(
@@ -282,41 +286,41 @@ export default function ExerciseScreen() {
               />
             </View>
           </View>
-        <View style={styles.timerContent}>
-          {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
-          <Text style={styles.timerValue}>{timeRemaining}</Text>
-          <Text style={styles.timerLabel}>SECONDS</Text>
+          <View style={styles.timerContent}>
+            {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
+            <Text style={styles.timerValue}>{timeRemaining}</Text>
+            <Text style={styles.timerLabel}>SECONDS</Text>
+          </View>
         </View>
-      </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.pauseButton,
-          pressed ? styles.pauseButtonPressed : null,
-        ]}
-        onPress={() => {
-          if (isPaused) {
-            resume();
-          } else {
-            pause();
-          }
-        }}
-      >
-        <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
-      </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.pauseButton,
+            pressed ? styles.pauseButtonPressed : null,
+          ]}
+          onPress={() => {
+            if (isPaused) {
+              resume();
+            } else {
+              pause();
+            }
+          }}
+        >
+          <Text style={styles.pauseButtonText}>{isPaused ? 'Resume' : 'Pause'}</Text>
+        </Pressable>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.skipButton,
-          pressed ? styles.skipButtonPressed : null,
-        ]}
-        onPress={handleSkipExercise}
-      >
-        <Text style={styles.skipButtonText}>Skip Exercise</Text>
-      </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.skipButton,
+            pressed ? styles.skipButtonPressed : null,
+          ]}
+          onPress={handleSkipExercise}
+        >
+          <Text style={styles.skipButtonText}>Skip Exercise</Text>
+        </Pressable>
 
-    </ScrollView>
-  </View>
+      </ScrollView>
+    </View>
   );
 }
 
