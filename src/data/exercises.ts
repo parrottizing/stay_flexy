@@ -20,7 +20,7 @@ export const exercises: Exercise[] = [
     name: "Hamstring Stretch",
     instruction:
       "Sit with one leg extended and the other bent. Hinge forward to feel the stretch in the hamstring.",
-    sets: 3,
+    sets: 6,
     durationPerSet: 30,
     restDuration: 40,
     image: require("../assets/images/hamstring.png"),
@@ -50,7 +50,7 @@ export const exercises: Exercise[] = [
     name: "Pigeon Stretch",
     instruction:
       "From a lunge, bring your front shin down and square your hips, then fold forward.",
-    sets: 3,
+    sets: 6,
     durationPerSet: 30,
     restDuration: 40,
     image: require("../assets/images/pigeon.png"),
