@@ -17,20 +17,34 @@ export type WorkoutConfig = {
 const EXERCISES_PER_SESSION = 3;
 
 /**
+ * Warm-up exercise that appears at the start of every session
+ */
+const WARM_UP_EXERCISE: Exercise = {
+  id: "general-warmup",
+  name: "General Warm-up",
+  instruction:
+    "Gentle movement to prepare your body for stretching. Light jogging in place, arm circles, and leg swings.",
+  sets: 1,
+  durationPerSet: 120,
+  restDuration: 0,
+  image: require("../assets/images/warmup.png"),
+};
+
+/**
  * Get the exercises for the current training session.
  * Uses a sliding window pattern that rotates through all exercises:
- * - Session 0: exercises 1, 2, 3
- * - Session 1: exercises 2, 3, 4
- * - Session 2: exercises 3, 4, 5
- * - Session 3: exercises 4, 5, 1
- * - Session 4: exercises 5, 1, 2
+ * - Session 0: warm-up, exercises 1, 2, 3
+ * - Session 1: warm-up, exercises 2, 3, 4
+ * - Session 2: warm-up, exercises 3, 4, 5
+ * - Session 3: warm-up, exercises 4, 5, 1
+ * - Session 4: warm-up, exercises 5, 1, 2
  * - Then repeats...
  */
 export const getSessionExercises = (totalWorkouts: number): Exercise[] => {
   const totalExercises = exercises.length;
   const sessionNumber = totalWorkouts % totalExercises;
 
-  const sessionExercises: Exercise[] = [];
+  const sessionExercises: Exercise[] = [WARM_UP_EXERCISE];
   for (let i = 0; i < EXERCISES_PER_SESSION; i++) {
     const exerciseIndex = (sessionNumber + i) % totalExercises;
     sessionExercises.push(exercises[exerciseIndex]);
