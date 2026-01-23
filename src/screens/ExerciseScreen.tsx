@@ -7,6 +7,7 @@ import {
   Animated,
   BackHandler,
   Image,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -50,6 +51,7 @@ export default function ExerciseScreen() {
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(0);
+  const [isSkipModalVisible, setSkipModalVisible] = useState(false);
   const { soundEnabled } = useSettings();
   const soundRef = useRef<Audio.Sound | null>(null);
   const elapsedSecondsRef = useRef(0);
@@ -203,33 +205,30 @@ export default function ExerciseScreen() {
   const illustration = isResting ? sessionExercises[currentExerciseIndex].image : currentExercise.image;
 
   const handleSkipExercise = useCallback(() => {
-    Alert.alert(
-      'Skip exercise?',
-      'This will skip all remaining sets for this exercise.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Skip',
-          style: 'destructive',
-          onPress: () => {
-            reset();
-            if (currentExerciseIndex < totalExercises - 1) {
-              setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
-              setCurrentSet(1);
-              setIsResting(false);
-            } else {
-              navigation.navigate(
-                'Completion' as never,
-                {
-                  completedExercises,
-                  totalExercises,
-                  totalTimeSeconds: elapsedSecondsRef.current,
-                } as never,
-              );
-            }
-          },
-        },
-      ],
+    setSkipModalVisible(true);
+  }, []);
+
+  const handleDismissSkipModal = useCallback(() => {
+    setSkipModalVisible(false);
+  }, []);
+
+  const handleConfirmSkipExercise = useCallback(() => {
+    setSkipModalVisible(false);
+    reset();
+    if (currentExerciseIndex < totalExercises - 1) {
+      setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
+      setCurrentSet(1);
+      setIsResting(false);
+      return;
+    }
+
+    navigation.navigate(
+      'Completion' as never,
+      {
+        completedExercises,
+        totalExercises,
+        totalTimeSeconds: elapsedSecondsRef.current,
+      } as never,
     );
   }, [completedExercises, currentExerciseIndex, navigation, reset, totalExercises]);
 
@@ -251,12 +250,16 @@ export default function ExerciseScreen() {
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (isSkipModalVisible) {
+          setSkipModalVisible(false);
+          return true;
+        }
         handleExit();
         return true;
       });
 
       return () => subscription.remove();
-    }, [handleExit]),
+    }, [handleExit, isSkipModalVisible]),
   );
 
   return (
@@ -361,8 +364,60 @@ export default function ExerciseScreen() {
         >
           <Text style={styles.skipButtonText}>Skip Exercise</Text>
         </Pressable>
-
       </ScrollView>
+
+      <Modal
+        animationType="fade"
+        transparent
+        visible={isSkipModalVisible}
+        onRequestClose={handleDismissSkipModal}
+        statusBarTranslucent
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={handleDismissSkipModal} />
+          <View style={[styles.modalCard, isCompact ? styles.modalCardCompact : null]}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalIcon}>
+                <Ionicons name="play-skip-forward" size={22} color={colors.primary} />
+              </View>
+              <View style={styles.modalHeaderText}>
+                <Text style={[styles.modalTitle, isCompact ? styles.modalTitleCompact : null]}>
+                  Skip exercise?
+                </Text>
+                <Text style={[styles.modalBody, isCompact ? styles.modalBodyCompact : null]}>
+                  This will skip all remaining sets for this exercise.
+                </Text>
+              </View>
+            </View>
+            <View style={styles.modalActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  styles.modalButtonGhost,
+                  pressed ? styles.modalButtonPressed : null,
+                ]}
+                onPress={handleDismissSkipModal}
+              >
+                <Text style={[styles.modalButtonText, styles.modalButtonTextGhost]}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  styles.modalButtonPrimary,
+                  pressed ? styles.modalButtonPressed : null,
+                ]}
+                onPress={handleConfirmSkipExercise}
+              >
+                <Text style={[styles.modalButtonText, styles.modalButtonTextPrimary]}>
+                  Skip
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -600,6 +655,101 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: colors.gray500,
+  },
+  modalOverlay: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(11, 15, 18, 0.55)',
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    shadowColor: colors.black,
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 10,
+  },
+  modalCardCompact: {
+    padding: spacing.md,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  modalIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    backgroundColor: colors.gray100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalHeaderText: {
+    flex: 1,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  modalTitleCompact: {
+    fontSize: 18,
+  },
+  modalBody: {
+    marginTop: spacing.xs,
+    ...typography.body,
+  },
+  modalBodyCompact: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  modalActions: {
+    marginTop: spacing.lg,
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalButtonGhost: {
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+  },
+  modalButtonPrimary: {
+    borderColor: colors.black,
+    backgroundColor: colors.black,
+  },
+  modalButtonPressed: {
+    opacity: 0.85,
+  },
+  modalButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  modalButtonTextGhost: {
+    color: colors.gray500,
+  },
+  modalButtonTextPrimary: {
+    color: colors.white,
   },
 });
 
