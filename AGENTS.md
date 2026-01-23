@@ -48,3 +48,4 @@ npm run dev
 - When a screen has a fixed header plus a ScrollView, set the ScrollView to `flex: 1` so content can scroll on short screens
 - Skip exercise confirmation uses a custom `Modal` in `src/screens/ExerciseScreen.tsx` for polished UI instead of the native alert
 - Skip exercise modal pauses the timer and resumes it on cancel in `src/screens/ExerciseScreen.tsx`
+- Exit workout confirmation uses the same custom modal pattern and pauses/resumes the timer in `src/screens/ExerciseScreen.tsx`

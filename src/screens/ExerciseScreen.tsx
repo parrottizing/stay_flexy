@@ -3,7 +3,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Animated,
   BackHandler,
   Image,
@@ -52,7 +51,9 @@ export default function ExerciseScreen() {
   const [isResting, setIsResting] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(0);
   const [isSkipModalVisible, setSkipModalVisible] = useState(false);
+  const [isExitModalVisible, setExitModalVisible] = useState(false);
   const shouldResumeAfterSkipModalRef = useRef(false);
+  const shouldResumeAfterExitModalRef = useRef(false);
   const { soundEnabled } = useSettings();
   const soundRef = useRef<Audio.Sound | null>(null);
   const elapsedSecondsRef = useRef(0);
@@ -244,18 +245,26 @@ export default function ExerciseScreen() {
   }, [completedExercises, currentExerciseIndex, navigation, reset, totalExercises]);
 
   const handleExit = useCallback(() => {
-    Alert.alert(
-      'Exit workout?',
-      'Your current set will be lost.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Exit',
-          style: 'destructive',
-          onPress: () => navigation.goBack(),
-        },
-      ],
-    );
+    const shouldResume = isRunning && !isPaused;
+    shouldResumeAfterExitModalRef.current = shouldResume;
+    if (shouldResume) {
+      pause();
+    }
+    setExitModalVisible(true);
+  }, [isPaused, isRunning, pause]);
+
+  const handleDismissExitModal = useCallback(() => {
+    setExitModalVisible(false);
+    if (shouldResumeAfterExitModalRef.current) {
+      resume();
+    }
+    shouldResumeAfterExitModalRef.current = false;
+  }, [resume]);
+
+  const handleConfirmExitWorkout = useCallback(() => {
+    setExitModalVisible(false);
+    shouldResumeAfterExitModalRef.current = false;
+    navigation.goBack();
   }, [navigation]);
 
   useFocusEffect(
@@ -265,12 +274,22 @@ export default function ExerciseScreen() {
           handleDismissSkipModal();
           return true;
         }
+        if (isExitModalVisible) {
+          handleDismissExitModal();
+          return true;
+        }
         handleExit();
         return true;
       });
 
       return () => subscription.remove();
-    }, [handleDismissSkipModal, handleExit, isSkipModalVisible]),
+    }, [
+      handleDismissExitModal,
+      handleDismissSkipModal,
+      handleExit,
+      isExitModalVisible,
+      isSkipModalVisible,
+    ]),
   );
 
   return (
@@ -423,6 +442,59 @@ export default function ExerciseScreen() {
               >
                 <Text style={[styles.modalButtonText, styles.modalButtonTextPrimary]}>
                   Skip
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent
+        visible={isExitModalVisible}
+        onRequestClose={handleDismissExitModal}
+        statusBarTranslucent
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={handleDismissExitModal} />
+          <View style={[styles.modalCard, isCompact ? styles.modalCardCompact : null]}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalIcon}>
+                <Ionicons name="log-out-outline" size={22} color={colors.black} />
+              </View>
+              <View style={styles.modalHeaderText}>
+                <Text style={[styles.modalTitle, isCompact ? styles.modalTitleCompact : null]}>
+                  Exit workout?
+                </Text>
+                <Text style={[styles.modalBody, isCompact ? styles.modalBodyCompact : null]}>
+                  Your current set will be lost.
+                </Text>
+              </View>
+            </View>
+            <View style={styles.modalActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  styles.modalButtonGhost,
+                  pressed ? styles.modalButtonPressed : null,
+                ]}
+                onPress={handleDismissExitModal}
+              >
+                <Text style={[styles.modalButtonText, styles.modalButtonTextGhost]}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  styles.modalButtonPrimary,
+                  pressed ? styles.modalButtonPressed : null,
+                ]}
+                onPress={handleConfirmExitWorkout}
+              >
+                <Text style={[styles.modalButtonText, styles.modalButtonTextPrimary]}>
+                  Exit
                 </Text>
               </Pressable>
             </View>
