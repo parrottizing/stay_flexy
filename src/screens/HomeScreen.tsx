@@ -21,7 +21,6 @@ export default function HomeScreen() {
     return sum + exercise.sets * exercise.durationPerSet + restTime;
   }, 0);
   const totalMinutes = Math.ceil(totalSeconds / 60);
-  const exerciseNames = sessionExercises.map(e => e.name).join(', ');
 
   return (
     <View style={styles.container}>
@@ -70,9 +69,20 @@ export default function HomeScreen() {
         <Text style={styles.sessionMeta}>
           {sessionExercises.length} exercises • {totalMinutes} mins
         </Text>
-        <Text style={styles.sessionDescription}>
-          {exerciseNames}
-        </Text>
+        <View style={styles.exerciseList}>
+          {sessionExercises.map((exercise, index) => (
+            <View
+              key={exercise.id}
+              style={[
+                styles.exerciseListItem,
+                index === sessionExercises.length - 1 ? styles.exerciseListItemLast : null,
+              ]}
+            >
+              <View style={styles.exerciseBullet} />
+              <Text style={styles.exerciseItemText}>{exercise.name}</Text>
+            </View>
+          ))}
+        </View>
 
         <Pressable
           style={styles.startButton}
@@ -216,8 +226,25 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     ...typography.body,
   },
-  sessionDescription: {
+  exerciseList: {
     marginTop: spacing.sm,
+  },
+  exerciseListItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  exerciseListItemLast: {
+    marginBottom: 0,
+  },
+  exerciseBullet: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.gray400,
+    marginRight: spacing.sm,
+  },
+  exerciseItemText: {
     ...typography.body,
     color: colors.gray500,
   },
