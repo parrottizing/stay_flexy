@@ -93,7 +93,7 @@ const renderThumbnail = (exercise: Exercise, isCompact: boolean) => {
         styles.thumbnailPlaceholder,
       ]}
     >
-      <Ionicons name="body-outline" size={22} color={colors.primary} />
+      <Ionicons name="body-outline" size={isCompact ? 20 : 26} color={colors.primary} />
     </View>
   );
 };
@@ -145,34 +145,36 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing.md,
+    padding: spacing.lg,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.gray200,
     backgroundColor: colors.gray100,
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
+    minHeight: 84,
   },
   exerciseCardCompact: {
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    minHeight: 72,
   },
   thumbnail: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing.md,
+    marginRight: spacing.lg,
     borderWidth: 1,
     borderColor: colors.gray200,
     overflow: 'hidden',
   },
   thumbnailCompact: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginRight: spacing.sm,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginRight: spacing.md,
   },
   thumbnailImage: {
     width: '100%',
@@ -185,19 +187,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   exerciseName: {
-    fontSize: 16,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '700',
     color: colors.black,
   },
   exerciseNameCompact: {
-    fontSize: 15,
+    fontSize: 17,
   },
   exerciseMeta: {
-    marginTop: spacing.xs,
-    ...typography.body,
+    marginTop: spacing.sm,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
+    color: colors.gray500,
   },
   exerciseMetaCompact: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 20,
   },
   totalCard: {
