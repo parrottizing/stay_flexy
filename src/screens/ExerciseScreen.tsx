@@ -52,6 +52,7 @@ export default function ExerciseScreen() {
   const [isResting, setIsResting] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(0);
   const [isSkipModalVisible, setSkipModalVisible] = useState(false);
+  const shouldResumeAfterSkipModalRef = useRef(false);
   const { soundEnabled } = useSettings();
   const soundRef = useRef<Audio.Sound | null>(null);
   const elapsedSecondsRef = useRef(0);
@@ -145,7 +146,7 @@ export default function ExerciseScreen() {
     totalSets,
   ]);
 
-  const { timeRemaining, isPaused, pause, resume, reset, start } = useTimer(
+  const { timeRemaining, isPaused, isRunning, pause, resume, reset, start } = useTimer(
     activeDuration,
     handleComplete,
   );
@@ -205,15 +206,25 @@ export default function ExerciseScreen() {
   const illustration = isResting ? sessionExercises[currentExerciseIndex].image : currentExercise.image;
 
   const handleSkipExercise = useCallback(() => {
+    const shouldResume = isRunning && !isPaused;
+    shouldResumeAfterSkipModalRef.current = shouldResume;
+    if (shouldResume) {
+      pause();
+    }
     setSkipModalVisible(true);
-  }, []);
+  }, [isPaused, isRunning, pause]);
 
   const handleDismissSkipModal = useCallback(() => {
     setSkipModalVisible(false);
-  }, []);
+    if (shouldResumeAfterSkipModalRef.current) {
+      resume();
+    }
+    shouldResumeAfterSkipModalRef.current = false;
+  }, [resume]);
 
   const handleConfirmSkipExercise = useCallback(() => {
     setSkipModalVisible(false);
+    shouldResumeAfterSkipModalRef.current = false;
     reset();
     if (currentExerciseIndex < totalExercises - 1) {
       setCurrentExerciseIndex((prev) => Math.min(prev + 1, totalExercises - 1));
@@ -251,7 +262,7 @@ export default function ExerciseScreen() {
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
         if (isSkipModalVisible) {
-          setSkipModalVisible(false);
+          handleDismissSkipModal();
           return true;
         }
         handleExit();
@@ -259,7 +270,7 @@ export default function ExerciseScreen() {
       });
 
       return () => subscription.remove();
-    }, [handleExit, isSkipModalVisible]),
+    }, [handleDismissSkipModal, handleExit, isSkipModalVisible]),
   );
 
   return (
