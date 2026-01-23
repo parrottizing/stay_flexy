@@ -16,3 +16,4 @@ yarn-error.log*
 
 # VSCode
 .vscode/
+.expo-devserver.log
