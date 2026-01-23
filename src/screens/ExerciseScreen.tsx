@@ -2,7 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Animated,
+  BackHandler,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useProgress } from '../context/ProgressContext';
 import { useSettings } from '../context/SettingsContext';
 import { Exercise, getSessionExercises } from '../data/exercises';
@@ -12,11 +23,28 @@ import { colors, radius, spacing, typography } from '../theme';
 const RING_SIZE = 220;
 const RING_STROKE = 10;
 const RING_RADIUS = RING_SIZE / 2;
+const RING_SCALE = 1.1;
 
 export default function ExerciseScreen() {
   const navigation = useNavigation<any>();
   const { totalWorkouts } = useProgress();
   const sessionExercises = getSessionExercises(totalWorkouts);
+  const { height } = useWindowDimensions();
+  const isCompact = height < 760;
+  const ringSize = (isCompact ? 180 : RING_SIZE) * RING_SCALE;
+  const ringStroke = isCompact ? 8 : RING_STROKE;
+  const ringRadius = ringSize / 2;
+  const ringStyles = useMemo(() => {
+    const halfSize = ringSize / 2;
+    return {
+      base: { width: ringSize, height: ringSize, borderRadius: ringRadius },
+      track: { width: ringSize, height: ringSize, borderRadius: ringRadius, borderWidth: ringStroke },
+      halfWrap: { width: halfSize, height: ringSize },
+      rightWrap: { left: halfSize },
+      circle: { width: ringSize, height: ringSize, borderRadius: ringRadius, borderWidth: ringStroke },
+      rightCircle: { left: -halfSize },
+    };
+  }, [ringRadius, ringSize, ringStroke]);
 
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
@@ -233,7 +261,7 @@ export default function ExerciseScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, isCompact ? styles.headerCompact : null]}>
         <View style={styles.headerRow}>
           <Pressable
             style={styles.backButton}
@@ -242,44 +270,55 @@ export default function ExerciseScreen() {
             <Ionicons name="chevron-back" size={20} color={colors.gray500} />
             <Text style={styles.backLabel}>Back</Text>
           </Pressable>
-          <Text style={styles.title}>{title}</Text>
-          <View style={styles.headerSpacer} />
+          <Text style={[styles.title, isCompact ? styles.titleCompact : null]}>{title}</Text>
+          <View style={[styles.headerSpacer, isCompact ? styles.headerSpacerCompact : null]} />
         </View>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={[styles.subtitle, isCompact ? styles.subtitleCompact : null]}>{subtitle}</Text>
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          isCompact ? styles.contentCompact : null,
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        {renderIllustration(illustration, currentExercise)}
+        {renderIllustration(illustration, currentExercise, isCompact)}
 
         <View style={styles.indicators}>
-          <View style={styles.indicatorPill}>
-            <Text style={styles.indicatorText}>{`Set ${currentSet} of ${totalSets}`}</Text>
+          <View style={[styles.indicatorPill, isCompact ? styles.indicatorPillCompact : null]}>
+            <Text style={[styles.indicatorText, isCompact ? styles.indicatorTextCompact : null]}>
+              {`Set ${currentSet} of ${totalSets}`}
+            </Text>
           </View>
-          <View style={styles.indicatorPill}>
-            <Text style={styles.indicatorText}>{`Exercise ${currentExerciseIndex + 1} of ${totalExercises}`}</Text>
+          <View style={[styles.indicatorPill, isCompact ? styles.indicatorPillCompact : null]}>
+            <Text style={[styles.indicatorText, isCompact ? styles.indicatorTextCompact : null]}>
+              {`Exercise ${currentExerciseIndex + 1} of ${totalExercises}`}
+            </Text>
           </View>
         </View>
 
-        <View style={styles.timerRing}>
-          <View style={styles.progressTrack} />
-          <View style={styles.progressContainer}>
-            <View style={[styles.halfWrap, styles.rightWrap]}>
+        <View style={[styles.timerRing, ringStyles.base]}>
+          <View style={[styles.progressTrack, ringStyles.track]} />
+          <View style={[styles.progressContainer, ringStyles.base]}>
+            <View style={[styles.halfWrap, ringStyles.halfWrap, styles.rightWrap, ringStyles.rightWrap]}>
               <Animated.View
                 style={[
                   styles.progressCircle,
                   styles.rightCircle,
+                  ringStyles.circle,
+                  ringStyles.rightCircle,
                   { borderColor: ringColor },
                   { transform: [{ rotateZ: rightHalfRotation }] },
                 ]}
               />
             </View>
-            <View style={[styles.halfWrap, styles.leftWrap]}>
+            <View style={[styles.halfWrap, ringStyles.halfWrap, styles.leftWrap]}>
               <Animated.View
                 style={[
                   styles.progressCircle,
+                  ringStyles.circle,
                   { borderColor: ringColor },
                   { transform: [{ rotateZ: leftHalfRotation }] },
                 ]}
@@ -288,7 +327,9 @@ export default function ExerciseScreen() {
           </View>
           <View style={styles.timerContent}>
             {isPaused ? <Text style={styles.pausedLabel}>PAUSED</Text> : null}
-            <Text style={styles.timerValue}>{timeRemaining}</Text>
+            <Text style={[styles.timerValue, isCompact ? styles.timerValueCompact : null]}>
+              {timeRemaining}
+            </Text>
             <Text style={styles.timerLabel}>SECONDS</Text>
           </View>
         </View>
@@ -296,6 +337,7 @@ export default function ExerciseScreen() {
         <Pressable
           style={({ pressed }) => [
             styles.pauseButton,
+            isCompact ? styles.pauseButtonCompact : null,
             pressed ? styles.pauseButtonPressed : null,
           ]}
           onPress={() => {
@@ -312,6 +354,7 @@ export default function ExerciseScreen() {
         <Pressable
           style={({ pressed }) => [
             styles.skipButton,
+            isCompact ? styles.skipButtonCompact : null,
             pressed ? styles.skipButtonPressed : null,
           ]}
           onPress={handleSkipExercise}
@@ -334,6 +377,11 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
   },
+  headerCompact: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -344,9 +392,17 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
   },
+  titleCompact: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
   subtitle: {
     marginTop: spacing.xs,
     ...typography.body,
+  },
+  subtitleCompact: {
+    fontSize: 14,
+    lineHeight: 20,
   },
   backButton: {
     flexDirection: 'row',
@@ -366,10 +422,21 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: 64,
   },
+  headerSpacerCompact: {
+    width: 48,
+  },
+  scroll: {
+    flex: 1,
+  },
   content: {
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
+  },
+  contentCompact: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
   },
   illustration: {
     height: 200,
@@ -380,6 +447,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  illustrationCompact: {
+    height: 160,
   },
   illustrationImage: {
     width: '100%',
@@ -403,10 +473,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
   },
+  indicatorPillCompact: {
+    paddingVertical: spacing.xs,
+  },
   indicatorText: {
     fontSize: 13,
     fontWeight: '600',
     color: colors.gray500,
+  },
+  indicatorTextCompact: {
+    fontSize: 12,
   },
   timerRing: {
     width: RING_SIZE,
@@ -473,6 +549,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.black,
   },
+  timerValueCompact: {
+    fontSize: 40,
+  },
   timerLabel: {
     marginTop: spacing.xs,
     ...typography.caption,
@@ -483,49 +562,62 @@ const styles = StyleSheet.create({
   pauseButton: {
     marginTop: spacing.md,
     alignSelf: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: 48,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
+  },
+  pauseButtonCompact: {
+    marginTop: 0,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.xxl,
   },
   pauseButtonPressed: {
     opacity: 0.8,
   },
   pauseButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     color: colors.white,
   },
   skipButton: {
     alignSelf: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xxl,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.gray200,
     backgroundColor: colors.white,
   },
+  skipButtonCompact: {
+    paddingVertical: 12,
+    paddingHorizontal: spacing.xl,
+  },
   skipButtonPressed: {
     opacity: 0.7,
   },
   skipButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.gray500,
   },
 });
 
-const renderIllustration = (image: Exercise['image'], exercise: Exercise) => {
+const renderIllustration = (
+  image: Exercise['image'],
+  exercise: Exercise,
+  isCompact: boolean,
+) => {
   if (image != null) {
     return (
-      <View style={styles.illustration}>
+      <View style={[styles.illustration, isCompact ? styles.illustrationCompact : null]}>
         <Image source={image} style={styles.illustrationImage} resizeMode="cover" />
       </View>
     );
   }
 
   return (
-    <View style={styles.illustration}>
+    <View style={[styles.illustration, isCompact ? styles.illustrationCompact : null]}>
       <Text style={styles.illustrationLabel}>{exercise.name}</Text>
     </View>
   );

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useProgress } from '../context/ProgressContext';
 import { Exercise, getSessionExercises, getSessionNumber } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
@@ -10,6 +10,8 @@ export default function WorkoutOverviewScreen() {
   const { totalWorkouts } = useProgress();
   const sessionExercises = getSessionExercises(totalWorkouts);
   const sessionNumber = getSessionNumber(totalWorkouts);
+  const { height } = useWindowDimensions();
+  const isCompact = height < 760;
 
   const totalSeconds = sessionExercises.reduce((sum, exercise) => {
     const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
@@ -19,7 +21,7 @@ export default function WorkoutOverviewScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, isCompact ? styles.headerCompact : null]}>
         <Pressable
           style={styles.backButton}
           onPress={() => navigation.goBack()}
@@ -32,28 +34,39 @@ export default function WorkoutOverviewScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.listContent}
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.listContent,
+          isCompact ? styles.listContentCompact : null,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {sessionExercises.map((exercise) => (
-          <View key={exercise.id} style={styles.exerciseCard}>
-            {renderThumbnail(exercise)}
+          <View
+            key={exercise.id}
+            style={[styles.exerciseCard, isCompact ? styles.exerciseCardCompact : null]}
+          >
+            {renderThumbnail(exercise, isCompact)}
             <View style={styles.exerciseInfo}>
-              <Text style={styles.exerciseName}>{exercise.name}</Text>
-              <Text style={styles.exerciseMeta}>
+              <Text style={[styles.exerciseName, isCompact ? styles.exerciseNameCompact : null]}>
+                {exercise.name}
+              </Text>
+              <Text style={[styles.exerciseMeta, isCompact ? styles.exerciseMetaCompact : null]}>
                 {exercise.durationPerSet}s x {exercise.sets} sets
               </Text>
             </View>
           </View>
         ))}
 
-        <View style={styles.totalCard}>
+        <View style={[styles.totalCard, isCompact ? styles.totalCardCompact : null]}>
           <Text style={styles.totalLabel}>TOTAL DURATION</Text>
-          <Text style={styles.totalValue}>{totalMinutes} mins</Text>
+          <Text style={[styles.totalValue, isCompact ? styles.totalValueCompact : null]}>
+            {totalMinutes} mins
+          </Text>
         </View>
 
         <Pressable
-          style={styles.startButton}
+          style={[styles.startButton, isCompact ? styles.startButtonCompact : null]}
           onPress={() => navigation.navigate('Exercise' as never)}
         >
           <Text style={styles.startButtonText}>Start Workout</Text>
@@ -63,17 +76,23 @@ export default function WorkoutOverviewScreen() {
   );
 }
 
-const renderThumbnail = (exercise: Exercise) => {
+const renderThumbnail = (exercise: Exercise, isCompact: boolean) => {
   if (exercise.image != null) {
     return (
-      <View style={styles.thumbnail}>
+      <View style={[styles.thumbnail, isCompact ? styles.thumbnailCompact : null]}>
         <Image source={exercise.image} style={styles.thumbnailImage} resizeMode="cover" />
       </View>
     );
   }
 
   return (
-    <View style={[styles.thumbnail, styles.thumbnailPlaceholder]}>
+    <View
+      style={[
+        styles.thumbnail,
+        isCompact ? styles.thumbnailCompact : null,
+        styles.thumbnailPlaceholder,
+      ]}
+    >
       <Ionicons name="body-outline" size={22} color={colors.primary} />
     </View>
   );
@@ -88,6 +107,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
+  },
+  headerCompact: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  scroll: {
+    flex: 1,
   },
   backButton: {
     flexDirection: 'row',
@@ -111,6 +138,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },
+  listContentCompact: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
+  },
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -120,6 +151,10 @@ const styles = StyleSheet.create({
     borderColor: colors.gray200,
     backgroundColor: colors.gray100,
     marginBottom: spacing.md,
+  },
+  exerciseCardCompact: {
+    padding: spacing.sm,
+    marginBottom: spacing.sm,
   },
   thumbnail: {
     width: 44,
@@ -132,6 +167,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray200,
     overflow: 'hidden',
+  },
+  thumbnailCompact: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    marginRight: spacing.sm,
   },
   thumbnailImage: {
     width: '100%',
@@ -148,9 +189,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.black,
   },
+  exerciseNameCompact: {
+    fontSize: 15,
+  },
   exerciseMeta: {
     marginTop: spacing.xs,
     ...typography.body,
+  },
+  exerciseMetaCompact: {
+    fontSize: 14,
+    lineHeight: 20,
   },
   totalCard: {
     padding: spacing.lg,
@@ -160,6 +208,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     marginTop: spacing.sm,
+  },
+  totalCardCompact: {
+    padding: spacing.md,
+    marginTop: spacing.xs,
   },
   totalLabel: {
     ...typography.caption,
@@ -172,16 +224,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.black,
   },
+  totalValueCompact: {
+    fontSize: 20,
+  },
   startButton: {
     marginTop: spacing.lg,
     backgroundColor: colors.primary,
     borderRadius: radius.pill,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.lg,
     alignItems: 'center',
+  },
+  startButtonCompact: {
+    marginTop: spacing.md,
+    paddingVertical: spacing.md,
   },
   startButtonText: {
     color: colors.white,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
