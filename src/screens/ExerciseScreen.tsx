@@ -31,6 +31,7 @@ export default function ExerciseScreen() {
   const sessionExercises = getSessionExercises(totalWorkouts);
   const { height } = useWindowDimensions();
   const isCompact = height < 760;
+  const contentTopPadding = Math.round(height * (isCompact ? 0.03 : 0.04));
   const ringSize = (isCompact ? 180 : RING_SIZE) * RING_SCALE;
   const ringStroke = isCompact ? 8 : RING_STROKE;
   const ringRadius = ringSize / 2;
@@ -342,6 +343,7 @@ export default function ExerciseScreen() {
         contentContainerStyle={[
           styles.content,
           isCompact ? styles.contentCompact : null,
+          { paddingTop: contentTopPadding },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -614,7 +616,6 @@ const styles = StyleSheet.create({
   },
   headerCompact: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.xl,
     paddingBottom: spacing.sm,
   },
   headerRow: {
