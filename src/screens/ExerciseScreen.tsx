@@ -725,14 +725,19 @@ const styles = StyleSheet.create({
   },
   indicatorCard: {
     flex: 1,
-    padding: spacing.sm,
-    borderRadius: radius.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.gray200,
-    backgroundColor: colors.gray100,
+    borderColor: colors.gray100,
+    backgroundColor: colors.white,
+    shadowColor: colors.black,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
   indicatorCardCompact: {
-    padding: spacing.xs,
+    padding: spacing.sm,
   },
   indicatorHeader: {
     flexDirection: 'row',
@@ -783,11 +788,9 @@ const styles = StyleSheet.create({
   },
   indicatorProgressTrack: {
     marginTop: spacing.xs,
-    height: 4,
+    height: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.gray200,
+    backgroundColor: colors.gray100,
     overflow: 'hidden',
   },
   indicatorProgressFill: {
