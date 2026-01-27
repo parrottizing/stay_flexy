@@ -687,38 +687,36 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing.sm,
     right: spacing.sm,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderColor: 'rgba(0, 0, 0, 0.12)',
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    shadowColor: colors.black,
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
   infoButtonCompact: {
     top: spacing.xs,
     right: spacing.xs,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
   },
   infoButtonPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.96 }],
   },
   infoButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     color: colors.black,
-  },
-  infoNoise: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  infoDot: {
-    position: 'absolute',
-    backgroundColor: colors.gray400,
   },
   indicators: {
     flexDirection: 'row',
@@ -1012,47 +1010,6 @@ const styles = StyleSheet.create({
   },
 });
 
-const NOISE_DOT_COUNT = 14;
-const NOISE_AREA = 26;
-
-const NoiseOverlay = () => {
-  const dots = useMemo(
-    () =>
-      Array.from({ length: NOISE_DOT_COUNT }).map((_, index) => {
-        const size = Math.random() * 2 + 1;
-        return {
-          key: `noise-${index}`,
-          top: Math.random() * NOISE_AREA,
-          left: Math.random() * NOISE_AREA,
-          size,
-          opacity: Math.random() * 0.45 + 0.15,
-        };
-      }),
-    [],
-  );
-
-  return (
-    <View pointerEvents="none" style={styles.infoNoise}>
-      {dots.map((dot) => (
-        <View
-          key={dot.key}
-          style={[
-            styles.infoDot,
-            {
-              top: dot.top,
-              left: dot.left,
-              width: dot.size,
-              height: dot.size,
-              borderRadius: dot.size / 2,
-              opacity: dot.opacity,
-            },
-          ]}
-        />
-      ))}
-    </View>
-  );
-};
-
 const renderIllustration = (
   image: Exercise['image'],
   exercise: Exercise,
@@ -1076,7 +1033,6 @@ const renderIllustration = (
         ]}
         onPress={onInfoPress}
       >
-        <NoiseOverlay />
         <Text style={styles.infoButtonText}>?</Text>
       </Pressable>
     </View>
