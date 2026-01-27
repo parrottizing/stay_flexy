@@ -50,8 +50,10 @@ export default function ExerciseScreen() {
   const [currentSet, setCurrentSet] = useState(1);
   const [isResting, setIsResting] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(0);
+  const [isInfoModalVisible, setInfoModalVisible] = useState(false);
   const [isSkipModalVisible, setSkipModalVisible] = useState(false);
   const [isExitModalVisible, setExitModalVisible] = useState(false);
+  const shouldResumeAfterInfoModalRef = useRef(false);
   const shouldResumeAfterSkipModalRef = useRef(false);
   const shouldResumeAfterExitModalRef = useRef(false);
   const { soundEnabled } = useSettings();
@@ -61,6 +63,10 @@ export default function ExerciseScreen() {
   const totalSets = currentExercise.sets;
   const totalExercises = sessionExercises.length;
   const activeDuration = isResting ? currentExercise.restDuration : currentExercise.durationPerSet;
+  const setProgress = totalSets > 0 ? currentSet / totalSets : 0;
+  const exerciseProgress = totalExercises > 0 ? (currentExerciseIndex + 1) / totalExercises : 0;
+  const setProgressWidth = `${Math.min(100, Math.max(0, setProgress * 100))}%`;
+  const exerciseProgressWidth = `${Math.min(100, Math.max(0, exerciseProgress * 100))}%`;
 
   useEffect(() => {
     let isMounted = true;
@@ -206,6 +212,23 @@ export default function ExerciseScreen() {
     : currentExercise.instruction;
   const illustration = isResting ? sessionExercises[currentExerciseIndex].image : currentExercise.image;
 
+  const handleShowInfo = useCallback(() => {
+    const shouldResume = isRunning && !isPaused;
+    shouldResumeAfterInfoModalRef.current = shouldResume;
+    if (shouldResume) {
+      pause();
+    }
+    setInfoModalVisible(true);
+  }, [isPaused, isRunning, pause]);
+
+  const handleDismissInfo = useCallback(() => {
+    setInfoModalVisible(false);
+    if (shouldResumeAfterInfoModalRef.current) {
+      resume();
+    }
+    shouldResumeAfterInfoModalRef.current = false;
+  }, [resume]);
+
   const handleSkipExercise = useCallback(() => {
     const shouldResume = isRunning && !isPaused;
     shouldResumeAfterSkipModalRef.current = shouldResume;
@@ -270,6 +293,10 @@ export default function ExerciseScreen() {
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (isInfoModalVisible) {
+          handleDismissInfo();
+          return true;
+        }
         if (isSkipModalVisible) {
           handleDismissSkipModal();
           return true;
@@ -284,9 +311,11 @@ export default function ExerciseScreen() {
 
       return () => subscription.remove();
     }, [
+      handleDismissInfo,
       handleDismissExitModal,
       handleDismissSkipModal,
       handleExit,
+      isInfoModalVisible,
       isExitModalVisible,
       isSkipModalVisible,
     ]),
@@ -306,7 +335,6 @@ export default function ExerciseScreen() {
           <Text style={[styles.title, isCompact ? styles.titleCompact : null]}>{title}</Text>
           <View style={[styles.headerSpacer, isCompact ? styles.headerSpacerCompact : null]} />
         </View>
-        <Text style={[styles.subtitle, isCompact ? styles.subtitleCompact : null]}>{subtitle}</Text>
       </View>
 
       <ScrollView
@@ -317,18 +345,46 @@ export default function ExerciseScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {renderIllustration(illustration, currentExercise, isCompact)}
+        {renderIllustration(illustration, currentExercise, isCompact, handleShowInfo)}
 
         <View style={styles.indicators}>
-          <View style={[styles.indicatorPill, isCompact ? styles.indicatorPillCompact : null]}>
-            <Text style={[styles.indicatorText, isCompact ? styles.indicatorTextCompact : null]}>
-              {`Set ${currentSet} of ${totalSets}`}
+          <View style={[styles.indicatorCard, isCompact ? styles.indicatorCardCompact : null]}>
+            <View style={styles.indicatorHeader}>
+              <View style={[styles.indicatorIcon, styles.indicatorIconPrimary]}>
+                <Ionicons name="layers-outline" size={14} color={colors.primary} />
+              </View>
+              <Text style={styles.indicatorLabel}>SET</Text>
+            </View>
+            <Text style={[styles.indicatorCount, isCompact ? styles.indicatorCountCompact : null]}>
+              <Text style={styles.indicatorCountCurrent}>{currentSet}</Text>
+              <Text style={styles.indicatorCountDivider}> / </Text>
+              <Text style={styles.indicatorCountTotal}>{totalSets}</Text>
             </Text>
+            <View style={styles.indicatorProgressTrack}>
+              <View style={[styles.indicatorProgressFill, { width: setProgressWidth }]} />
+            </View>
           </View>
-          <View style={[styles.indicatorPill, isCompact ? styles.indicatorPillCompact : null]}>
-            <Text style={[styles.indicatorText, isCompact ? styles.indicatorTextCompact : null]}>
-              {`Exercise ${currentExerciseIndex + 1} of ${totalExercises}`}
+          <View style={[styles.indicatorCard, isCompact ? styles.indicatorCardCompact : null]}>
+            <View style={styles.indicatorHeader}>
+              <View style={[styles.indicatorIcon, styles.indicatorIconNeutral]}>
+                <Ionicons name="fitness-outline" size={14} color={colors.black} />
+              </View>
+              <Text style={styles.indicatorLabel}>EXERCISE</Text>
+            </View>
+            <Text style={[styles.indicatorCount, isCompact ? styles.indicatorCountCompact : null]}>
+              <Text style={styles.indicatorCountCurrent}>{currentExerciseIndex + 1}</Text>
+              <Text style={styles.indicatorCountDivider}> / </Text>
+              <Text style={styles.indicatorCountTotal}>{totalExercises}</Text>
             </Text>
+            <View style={styles.indicatorProgressTrack}>
+              <View
+                style={[
+                  styles.indicatorProgressFill,
+                  styles.indicatorProgressFillMuted,
+                  { width: exerciseProgressWidth },
+                ]}
+              />
+            </View>
           </View>
         </View>
 
@@ -395,6 +451,47 @@ export default function ExerciseScreen() {
           <Text style={styles.skipButtonText}>Skip Exercise</Text>
         </Pressable>
       </ScrollView>
+
+      <Modal
+        animationType="fade"
+        transparent
+        visible={isInfoModalVisible}
+        onRequestClose={handleDismissInfo}
+        statusBarTranslucent
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable style={styles.modalBackdrop} onPress={handleDismissInfo} />
+          <View style={[styles.modalCard, isCompact ? styles.modalCardCompact : null]}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalIcon}>
+                <Ionicons name="help-circle-outline" size={22} color={colors.black} />
+              </View>
+              <View style={styles.modalHeaderText}>
+                <Text style={[styles.modalTitle, isCompact ? styles.modalTitleCompact : null]}>
+                  {title}
+                </Text>
+                <Text style={[styles.modalBody, isCompact ? styles.modalBodyCompact : null]}>
+                  {subtitle}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.modalActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.modalButton,
+                  styles.modalButtonPrimary,
+                  pressed ? styles.modalButtonPressed : null,
+                ]}
+                onPress={handleDismissInfo}
+              >
+                <Text style={[styles.modalButtonText, styles.modalButtonTextPrimary]}>
+                  Got it
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
         animationType="fade"
@@ -534,14 +631,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     lineHeight: 30,
   },
-  subtitle: {
-    marginTop: spacing.xs,
-    ...typography.body,
-  },
-  subtitleCompact: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -585,6 +674,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    position: 'relative',
   },
   illustrationCompact: {
     height: 160,
@@ -593,34 +683,120 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  illustrationLabel: {
-    ...typography.caption,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
+  infoButton: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  infoButtonCompact: {
+    top: spacing.xs,
+    right: spacing.xs,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
+  infoButtonPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.96 }],
+  },
+  infoButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.black,
+  },
+  infoNoise: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  infoDot: {
+    position: 'absolute',
+    backgroundColor: colors.gray400,
   },
   indicators: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  indicatorPill: {
+  indicatorCard: {
     flex: 1,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    padding: spacing.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.gray200,
-    backgroundColor: colors.white,
+    backgroundColor: colors.gray100,
+  },
+  indicatorCardCompact: {
+    padding: spacing.xs,
+  },
+  indicatorHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.xs,
   },
-  indicatorPillCompact: {
-    paddingVertical: spacing.xs,
+  indicatorIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  indicatorText: {
-    fontSize: 13,
-    fontWeight: '600',
+  indicatorIconPrimary: {
+    borderColor: 'rgba(0, 188, 212, 0.35)',
+    backgroundColor: 'rgba(0, 188, 212, 0.12)',
+  },
+  indicatorIconNeutral: {
+    borderColor: colors.gray200,
+    backgroundColor: colors.white,
+  },
+  indicatorLabel: {
+    ...typography.caption,
+    textTransform: 'uppercase',
+    letterSpacing: 0.9,
     color: colors.gray500,
   },
-  indicatorTextCompact: {
-    fontSize: 12,
+  indicatorCount: {
+    marginTop: 2,
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.black,
+  },
+  indicatorCountCompact: {
+    fontSize: 15,
+  },
+  indicatorCountCurrent: {
+    color: colors.black,
+    fontWeight: '600',
+  },
+  indicatorCountDivider: {
+    color: colors.gray400,
+  },
+  indicatorCountTotal: {
+    color: colors.gray400,
+    fontWeight: '600',
+  },
+  indicatorProgressTrack: {
+    marginTop: spacing.xs,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    overflow: 'hidden',
+  },
+  indicatorProgressFill: {
+    height: '100%',
+    backgroundColor: colors.primary,
+  },
+  indicatorProgressFillMuted: {
+    backgroundColor: colors.black,
   },
   timerRing: {
     width: RING_SIZE,
@@ -836,22 +1012,73 @@ const styles = StyleSheet.create({
   },
 });
 
+const NOISE_DOT_COUNT = 14;
+const NOISE_AREA = 26;
+
+const NoiseOverlay = () => {
+  const dots = useMemo(
+    () =>
+      Array.from({ length: NOISE_DOT_COUNT }).map((_, index) => {
+        const size = Math.random() * 2 + 1;
+        return {
+          key: `noise-${index}`,
+          top: Math.random() * NOISE_AREA,
+          left: Math.random() * NOISE_AREA,
+          size,
+          opacity: Math.random() * 0.45 + 0.15,
+        };
+      }),
+    [],
+  );
+
+  return (
+    <View pointerEvents="none" style={styles.infoNoise}>
+      {dots.map((dot) => (
+        <View
+          key={dot.key}
+          style={[
+            styles.infoDot,
+            {
+              top: dot.top,
+              left: dot.left,
+              width: dot.size,
+              height: dot.size,
+              borderRadius: dot.size / 2,
+              opacity: dot.opacity,
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+};
+
 const renderIllustration = (
   image: Exercise['image'],
   exercise: Exercise,
   isCompact: boolean,
+  onInfoPress: () => void,
 ) => {
-  if (image != null) {
-    return (
-      <View style={[styles.illustration, isCompact ? styles.illustrationCompact : null]}>
-        <Image source={image} style={styles.illustrationImage} resizeMode="cover" />
-      </View>
-    );
-  }
-
   return (
     <View style={[styles.illustration, isCompact ? styles.illustrationCompact : null]}>
-      <Text style={styles.illustrationLabel}>{exercise.name}</Text>
+      {image != null ? (
+        <Image source={image} style={styles.illustrationImage} resizeMode="cover" />
+      ) : (
+        <Ionicons name="image-outline" size={32} color={colors.gray400} />
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Show details for ${exercise.name}`}
+        style={({ pressed }) => [
+          styles.infoButton,
+          isCompact ? styles.infoButtonCompact : null,
+          pressed ? styles.infoButtonPressed : null,
+        ]}
+        onPress={onInfoPress}
+      >
+        <NoiseOverlay />
+        <Text style={styles.infoButtonText}>?</Text>
+      </Pressable>
     </View>
   );
 };
