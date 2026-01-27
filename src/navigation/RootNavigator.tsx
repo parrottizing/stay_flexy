@@ -8,7 +8,6 @@ import ExerciseScreen from '../screens/ExerciseScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ProgramScreen from '../screens/ProgramScreen';
 import SettingsScreen from '../screens/SettingsScreen';
-import SplashScreen from '../screens/SplashScreen';
 import StatsScreen from '../screens/StatsScreen';
 import WorkoutOverviewScreen from '../screens/WorkoutOverviewScreen';
 import { colors } from '../theme';
@@ -23,9 +22,8 @@ function WorkoutStack() {
         headerShown: false,
         cardStyleInterpolator: CardStyleInterpolators.forFadeFromBottomAndroid,
       }}
-      initialRouteName="Splash"
+      initialRouteName="Home"
     >
-      <Stack.Screen name="Splash" component={SplashScreen} />
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="WorkoutOverview" component={WorkoutOverviewScreen} />
       <Stack.Screen name="Exercise" component={ExerciseScreen} />
@@ -63,7 +61,7 @@ export default function RootNavigator() {
           name="Today"
           component={WorkoutStack}
           options={({ route }) => {
-            const routeName = getFocusedRouteNameFromRoute(route) ?? 'Splash';
+            const routeName = getFocusedRouteNameFromRoute(route) ?? 'Home';
             const hideTabs = ['WorkoutOverview', 'Exercise', 'Completion'].includes(routeName);
             return {
               tabBarStyle: hideTabs ? { display: 'none' } : undefined,
