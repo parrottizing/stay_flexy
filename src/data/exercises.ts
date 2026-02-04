@@ -60,6 +60,14 @@ export const getSessionNumber = (totalWorkouts: number): number => {
   return (totalWorkouts % exercises.length) + 1;
 };
 
+export const getSessionTotalSeconds = (sessionExercises: Exercise[]): number => {
+  return sessionExercises.reduce((sum, exercise, index) => {
+    const restBetweenSets = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
+    const restAfterExercise = index < sessionExercises.length - 1 ? exercise.restDuration : 0;
+    return sum + exercise.sets * exercise.durationPerSet + restBetweenSets + restAfterExercise;
+  }, 0);
+};
+
 export const exercises: Exercise[] = [
   {
     id: "hamstring-stretch",

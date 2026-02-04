@@ -2,7 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useProgress } from '../context/ProgressContext';
-import { Exercise, getSessionExercises, getSessionNumber } from '../data/exercises';
+import {
+  Exercise,
+  getSessionExercises,
+  getSessionNumber,
+  getSessionTotalSeconds,
+} from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 export default function WorkoutOverviewScreen() {
@@ -13,10 +18,7 @@ export default function WorkoutOverviewScreen() {
   const { height } = useWindowDimensions();
   const isCompact = height < 760;
 
-  const totalSeconds = sessionExercises.reduce((sum, exercise) => {
-    const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
-    return sum + exercise.sets * exercise.durationPerSet + restTime;
-  }, 0);
+  const totalSeconds = getSessionTotalSeconds(sessionExercises);
   const totalMinutes = Math.ceil(totalSeconds / 60);
 
   return (

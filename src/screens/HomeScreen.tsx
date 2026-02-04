@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useProgress } from '../context/ProgressContext';
-import { getSessionExercises, getSessionNumber } from '../data/exercises';
+import { getSessionExercises, getSessionNumber, getSessionTotalSeconds } from '../data/exercises';
 import { colors, radius, spacing, typography } from '../theme';
 
 const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -16,10 +16,7 @@ export default function HomeScreen() {
 
   const sessionExercises = getSessionExercises(totalWorkouts);
   const sessionNumber = getSessionNumber(totalWorkouts);
-  const totalSeconds = sessionExercises.reduce((sum, exercise) => {
-    const restTime = Math.max(exercise.sets - 1, 0) * exercise.restDuration;
-    return sum + exercise.sets * exercise.durationPerSet + restTime;
-  }, 0);
+  const totalSeconds = getSessionTotalSeconds(sessionExercises);
   const totalMinutes = Math.ceil(totalSeconds / 60);
 
   return (

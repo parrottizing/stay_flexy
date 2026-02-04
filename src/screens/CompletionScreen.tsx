@@ -27,15 +27,11 @@ export default function CompletionScreen() {
   const skippedExercises = Math.max(0, totalExercises - completedExercises);
 
   const formattedTime = useMemo(() => {
-    const minutes = Math.floor(totalTimeSeconds / 60);
-    const seconds = totalTimeSeconds % 60;
-    if (minutes === 0) {
-      return `${seconds}s`;
+    if (totalTimeSeconds < 60) {
+      return `${totalTimeSeconds}s`;
     }
-    if (seconds === 0) {
-      return `${minutes}m`;
-    }
-    return `${minutes}m ${seconds}s`;
+    const minutes = Math.round(totalTimeSeconds / 60);
+    return `${minutes}m`;
   }, [totalTimeSeconds]);
 
   const streakLabel = useMemo(() => {
