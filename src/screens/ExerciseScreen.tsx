@@ -68,6 +68,11 @@ export default function ExerciseScreen() {
   const exerciseProgress = totalExercises > 0 ? (currentExerciseIndex + 1) / totalExercises : 0;
   const setProgressWidth = `${Math.min(100, Math.max(0, setProgress * 100))}%`;
   const exerciseProgressWidth = `${Math.min(100, Math.max(0, exerciseProgress * 100))}%`;
+  const isFinalSet = currentSet >= totalSets;
+  const hasNextExercise = currentExerciseIndex < totalExercises - 1;
+  const nextExercise = hasNextExercise ? sessionExercises[currentExerciseIndex + 1] : currentExercise;
+  const restExercise = isFinalSet ? nextExercise : currentExercise;
+  const displayExercise = isResting ? restExercise : currentExercise;
 
   useEffect(() => {
     let isMounted = true;
@@ -226,7 +231,7 @@ export default function ExerciseScreen() {
   const subtitle = isResting
     ? 'Breathe deeply and reset for the next set.'
     : currentExercise.instruction;
-  const illustration = isResting ? sessionExercises[currentExerciseIndex].image : currentExercise.image;
+  const illustration = displayExercise.image;
 
   const handleShowInfo = useCallback(() => {
     const shouldResume = isRunning && !isPaused;
@@ -362,7 +367,7 @@ export default function ExerciseScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {renderIllustration(illustration, currentExercise, isCompact, handleShowInfo)}
+        {renderIllustration(illustration, displayExercise, isCompact, handleShowInfo)}
 
         <View style={styles.indicators}>
           <View style={[styles.indicatorCard, isCompact ? styles.indicatorCardCompact : null]}>
