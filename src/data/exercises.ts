@@ -26,7 +26,7 @@ const WARM_UP_EXERCISE: Exercise = {
     "Gentle movement to prepare your body for stretching. Light jogging in place, arm circles, and leg swings.",
   sets: 1,
   durationPerSet: 120,
-  restDuration: 0,
+  restDuration: 40,
   image: require("../assets/images/warmup.png"),
 };
 
