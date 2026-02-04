@@ -115,6 +115,21 @@ export default function ExerciseScreen() {
   const handleComplete = useCallback(() => {
     void playCue();
     if (!isResting) {
+      const isFinalSet = currentSet >= totalSets;
+      const isLastExercise = currentExerciseIndex >= totalExercises - 1;
+      if (isFinalSet && isLastExercise) {
+        const nextCompletedExercises = Math.min(completedExercises + 1, totalExercises);
+        navigation.navigate(
+          'Completion' as never,
+          {
+            completedExercises: nextCompletedExercises,
+            totalExercises,
+            totalTimeSeconds: elapsedSecondsRef.current,
+          } as never,
+        );
+        return;
+      }
+
       setIsResting(true);
       return;
     }
