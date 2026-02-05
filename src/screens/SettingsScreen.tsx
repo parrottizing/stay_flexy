@@ -80,9 +80,9 @@ export default function SettingsScreen() {
 const getAppVersion = () => {
   try {
     const appConfig = require('../../app.json');
-    return appConfig?.expo?.version ?? '1.0.1';
+    return appConfig?.expo?.version ?? '1.0.2';
   } catch (error) {
-    return '1.0.1';
+    return '1.0.2';
   }
 };
 
