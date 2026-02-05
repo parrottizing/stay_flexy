@@ -19,20 +19,30 @@ export default function CompletionScreen() {
   const { addWorkout, currentStreak } = useProgress();
   const hasRecordedRef = useRef(false);
   const params = route.params as
-    | { completedExercises?: number; totalExercises?: number; totalTimeSeconds?: number }
+    | {
+        completedExercises?: number;
+        totalExercises?: number;
+        totalTimeSeconds?: number;
+        plannedTotalSeconds?: number;
+      }
     | undefined;
   const totalExercises = params?.totalExercises ?? exercises.length;
   const completedExercises = params?.completedExercises ?? totalExercises;
   const totalTimeSeconds = params?.totalTimeSeconds ?? 0;
+  const plannedTotalSeconds = params?.plannedTotalSeconds;
+  const displayTimeSeconds =
+    plannedTotalSeconds != null && completedExercises === totalExercises
+      ? plannedTotalSeconds
+      : totalTimeSeconds;
   const skippedExercises = Math.max(0, totalExercises - completedExercises);
 
   const formattedTime = useMemo(() => {
-    if (totalTimeSeconds < 60) {
-      return `${totalTimeSeconds}s`;
+    if (displayTimeSeconds < 60) {
+      return `${displayTimeSeconds}s`;
     }
-    const minutes = Math.round(totalTimeSeconds / 60);
+    const minutes = Math.ceil(displayTimeSeconds / 60);
     return `${minutes}m`;
-  }, [totalTimeSeconds]);
+  }, [displayTimeSeconds]);
 
   const streakLabel = useMemo(() => {
     const days = currentStreak === 1 ? 'day' : 'days';
@@ -47,10 +57,10 @@ export default function CompletionScreen() {
     addWorkout({
       date: getDateKey(new Date()),
       exercisesCompleted: completedExercises,
-      totalTime: totalTimeSeconds,
+      totalTime: displayTimeSeconds,
       skipped: skippedExercises,
     });
-  }, [addWorkout, completedExercises, skippedExercises, totalTimeSeconds]);
+  }, [addWorkout, completedExercises, displayTimeSeconds, skippedExercises]);
 
   return (
     <View style={styles.container}>

@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { useProgress } from '../context/ProgressContext';
 import { useSettings } from '../context/SettingsContext';
-import { Exercise, getSessionExercises } from '../data/exercises';
+import { Exercise, getSessionExercises, getSessionTotalSeconds } from '../data/exercises';
 import { useTimer } from '../hooks/useTimer';
 import { colors, radius, spacing, typography } from '../theme';
 
@@ -29,6 +29,10 @@ export default function ExerciseScreen() {
   const navigation = useNavigation<any>();
   const { totalWorkouts } = useProgress();
   const sessionExercises = getSessionExercises(totalWorkouts);
+  const plannedTotalSeconds = useMemo(
+    () => getSessionTotalSeconds(sessionExercises),
+    [sessionExercises],
+  );
   const { height } = useWindowDimensions();
   const isCompact = height < 760;
   const contentTopPadding = Math.round(height * (isCompact ? 0.03 : 0.04));
@@ -129,6 +133,7 @@ export default function ExerciseScreen() {
           {
             completedExercises: nextCompletedExercises,
             totalExercises,
+            plannedTotalSeconds,
             totalTimeSeconds: elapsedSecondsRef.current,
           } as never,
         );
@@ -160,6 +165,7 @@ export default function ExerciseScreen() {
       {
         completedExercises: nextCompletedExercises,
         totalExercises,
+        plannedTotalSeconds,
         totalTimeSeconds: elapsedSecondsRef.current,
       } as never,
     );
@@ -170,6 +176,7 @@ export default function ExerciseScreen() {
     isResting,
     navigation,
     playCue,
+    plannedTotalSeconds,
     totalExercises,
     totalSets,
   ]);
@@ -283,10 +290,11 @@ export default function ExerciseScreen() {
       {
         completedExercises,
         totalExercises,
+        plannedTotalSeconds,
         totalTimeSeconds: elapsedSecondsRef.current,
       } as never,
     );
-  }, [completedExercises, currentExerciseIndex, navigation, reset, totalExercises]);
+  }, [completedExercises, currentExerciseIndex, navigation, plannedTotalSeconds, reset, totalExercises]);
 
   const handleExit = useCallback(() => {
     const shouldResume = isRunning && !isPaused;

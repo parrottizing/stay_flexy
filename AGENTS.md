@@ -50,4 +50,4 @@ npm run dev
 - Skip exercise modal pauses the timer and resumes it on cancel in `src/screens/ExerciseScreen.tsx`
 - Exit workout confirmation uses the same custom modal pattern and pauses/resumes the timer in `src/screens/ExerciseScreen.tsx`
 - Exercise instructions are hidden behind a question-mark info button on the illustration and shown in a custom modal that pauses/resumes the timer in `src/screens/ExerciseScreen.tsx`
-- Session duration estimates should include rest after each non-final exercise (one restDuration) to match the workout timer flow; completion time is rounded to whole minutes for display
+- Session duration estimates should include rest after each non-final exercise (one restDuration) to match the workout timer flow; completion time uses planned total seconds (when all exercises are completed) and is rounded up to whole minutes for display
