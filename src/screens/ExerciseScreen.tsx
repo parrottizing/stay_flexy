@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Audio } from 'expo-av';
+import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -26,6 +27,7 @@ const RING_RADIUS = RING_SIZE / 2;
 const RING_SCALE = 1.1;
 
 export default function ExerciseScreen() {
+  useKeepAwake();
   const navigation = useNavigation<any>();
   const { totalWorkouts } = useProgress();
   const sessionExercises = getSessionExercises(totalWorkouts);
