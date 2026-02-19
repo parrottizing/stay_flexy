@@ -89,7 +89,7 @@ export default function HomeScreen() {
         </Pressable>
         <View style={styles.streakRow}>
           <Text style={styles.streakLabel}>Current streak</Text>
-          <Text style={styles.streakValue}>{currentStreak} days</Text>
+          <Text style={styles.streakValue}>{currentStreak} sessions</Text>
         </View>
         <View style={styles.streakRow}>
           <Text style={styles.streakLabel}>Total sessions</Text>

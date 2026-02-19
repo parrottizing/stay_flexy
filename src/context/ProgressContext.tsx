@@ -18,6 +18,20 @@ type WeeklyProgress = {
   completedCount: number;
 };
 
+export type MonthlyProgressDay = {
+  date: string;
+  dayNumber: number;
+  isCompleted: boolean;
+  isToday: boolean;
+  isCurrentMonth: boolean;
+};
+
+type MonthlyProgress = {
+  days: MonthlyProgressDay[];
+  completedCount: number;
+  monthLabel: string;
+};
+
 type ProgressContextValue = {
   currentStreak: number;
   totalWorkouts: number;
@@ -25,6 +39,7 @@ type ProgressContextValue = {
   workoutHistory: WorkoutRecord[];
   addWorkout: (record: WorkoutRecord) => void;
   getWeeklyProgress: (referenceDate?: Date) => WeeklyProgress;
+  getMonthlyProgress: (referenceDate?: Date) => MonthlyProgress;
   resetProgress: () => void;
 };
 
@@ -56,20 +71,33 @@ const getStreakFromHistory = (history: WorkoutRecord[]) => {
     return 0;
   }
 
-  const dates = Array.from(
-    new Set(history.map((record) => record.date))
-  ).sort()
-    .reverse();
-
+  const dateSet = new Set(history.map((record) => record.date));
   let streak = 0;
   let cursor = getStartOfDay(new Date());
+  const todayKey = getDateKey(cursor);
 
-  for (const dateKey of dates) {
-    const expectedKey = getDateKey(cursor);
-    if (dateKey !== expectedKey) {
-      break;
+  // Find the most recent workout day (today or before)
+  if (!dateSet.has(todayKey)) {
+    // Check yesterday — allow starting from yesterday
+    cursor.setDate(cursor.getDate() - 1);
+    if (!dateSet.has(getDateKey(cursor))) {
+      return 0;
     }
-    streak += 1;
+  }
+
+  // Walk backwards, allowing up to 1 gap day between workout days
+  let consecutiveGaps = 0;
+  while (true) {
+    const key = getDateKey(cursor);
+    if (dateSet.has(key)) {
+      streak += 1;
+      consecutiveGaps = 0;
+    } else {
+      consecutiveGaps += 1;
+      if (consecutiveGaps > 1) {
+        break;
+      }
+    }
     cursor.setDate(cursor.getDate() - 1);
   }
 
@@ -189,6 +217,80 @@ export const ProgressProvider: React.FC<React.PropsWithChildren> = ({ children }
     [workoutHistory]
   );
 
+  const getMonthlyProgress = useCallback(
+    (referenceDate?: Date): MonthlyProgress => {
+      const reference = getStartOfDay(referenceDate ?? new Date());
+      const year = reference.getFullYear();
+      const month = reference.getMonth();
+      const todayKey = getDateKey(getStartOfDay(new Date()));
+
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ];
+
+      // First day of the month
+      const firstDay = new Date(year, month, 1);
+      // Day of week for first day (Mon=0 ... Sun=6)
+      const firstDayOfWeek = (firstDay.getDay() + 6) % 7;
+      // Total days in month
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const completedDates = new Set(workoutHistory.map((r) => r.date));
+
+      // Fill leading empty cells (days from previous month)
+      const days: MonthlyProgressDay[] = [];
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const prevDate = new Date(year, month, -(firstDayOfWeek - 1 - i));
+        days.push({
+          date: getDateKey(prevDate),
+          dayNumber: prevDate.getDate(),
+          isCompleted: false,
+          isToday: false,
+          isCurrentMonth: false,
+        });
+      }
+
+      // Current month days
+      let completedCount = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const dateKey = getDateKey(date);
+        const isCompleted = completedDates.has(dateKey);
+        if (isCompleted) {
+          completedCount++;
+        }
+        days.push({
+          date: dateKey,
+          dayNumber: d,
+          isCompleted,
+          isToday: dateKey === todayKey,
+          isCurrentMonth: true,
+        });
+      }
+
+      // Fill trailing empty cells to complete the grid
+      const remaining = (7 - (days.length % 7)) % 7;
+      for (let i = 1; i <= remaining; i++) {
+        const nextDate = new Date(year, month + 1, i);
+        days.push({
+          date: getDateKey(nextDate),
+          dayNumber: nextDate.getDate(),
+          isCompleted: false,
+          isToday: false,
+          isCurrentMonth: false,
+        });
+      }
+
+      return {
+        days,
+        completedCount,
+        monthLabel: `${monthNames[month]} ${year}`,
+      };
+    },
+    [workoutHistory]
+  );
+
   const resetProgress = useCallback(() => {
     setWorkoutHistory([]);
     setCurrentStreak(0);
@@ -204,9 +306,10 @@ export const ProgressProvider: React.FC<React.PropsWithChildren> = ({ children }
       workoutHistory,
       addWorkout,
       getWeeklyProgress,
+      getMonthlyProgress,
       resetProgress,
     }),
-    [currentStreak, totalWorkouts, totalMinutes, workoutHistory, addWorkout, getWeeklyProgress, resetProgress]
+    [currentStreak, totalWorkouts, totalMinutes, workoutHistory, addWorkout, getWeeklyProgress, getMonthlyProgress, resetProgress]
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

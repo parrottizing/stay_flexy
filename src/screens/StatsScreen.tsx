@@ -2,10 +2,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useProgress } from '../context/ProgressContext';
 import { colors, radius, spacing, typography } from '../theme';
 
+const WEEK_HEADERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
 export default function StatsScreen() {
-  const { currentStreak, totalWorkouts, totalMinutes, getWeeklyProgress, workoutHistory } = useProgress();
-  const weeklyProgress = getWeeklyProgress();
-  const todayIndex = getTodayIndex();
+  const { currentStreak, totalWorkouts, totalMinutes, getMonthlyProgress, workoutHistory } = useProgress();
+  const monthlyProgress = getMonthlyProgress();
+  const weeks = chunkIntoWeeks(monthlyProgress.days);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -17,7 +19,7 @@ export default function StatsScreen() {
       <View style={styles.metricsRow}>
         <View style={styles.metricCard}>
           <Text style={styles.metricLabel}>CURRENT STREAK</Text>
-          <Text style={styles.metricValue}>{currentStreak} days</Text>
+          <Text style={styles.metricValue}>{currentStreak} sessions</Text>
         </View>
         <View style={[styles.metricCard, styles.metricCardLast]}>
           <Text style={styles.metricLabel}>TOTAL WORKOUTS</Text>
@@ -31,38 +33,60 @@ export default function StatsScreen() {
         <Text style={styles.metricHint}>Minutes stretched</Text>
       </View>
 
-      <View style={styles.progressSection}>
-        <View style={styles.progressHeader}>
-          <Text style={styles.progressLabel}>WEEKLY PROGRESS</Text>
-          <Text style={styles.progressCount}>{weeklyProgress.completedCount}/7</Text>
+      <View style={styles.calendarSection}>
+        <View style={styles.calendarHeader}>
+          <Text style={styles.calendarTitle}>{monthlyProgress.monthLabel}</Text>
+          <Text style={styles.calendarCount}>
+            {monthlyProgress.completedCount}/{new Date().getDate() <= new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() ? new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() : 28}
+          </Text>
         </View>
-        <View style={styles.progressRow}>
-          {weekDays.map((day, index) => {
-            const isToday = index === todayIndex;
-            const isCompleted = weeklyProgress.days[index]?.isCompleted ?? false;
 
-            return (
-              <View key={day} style={styles.progressDay}>
-                <View
-                  style={[
-                    styles.dayCircle,
-                    isToday && styles.dayCircleToday,
-                    isCompleted && styles.dayCircleComplete,
-                  ]}
-                >
-                  {isCompleted ? (
-                    <Text style={styles.dayCheck}>✓</Text>
-                  ) : (
-                    <Text style={[styles.dayText, isToday && styles.dayTextToday]}>
-                      {day[0]}
-                    </Text>
-                  )}
-                </View>
-                <Text style={styles.dayLabel}>{day}</Text>
-              </View>
-            );
-          })}
+        <View style={styles.weekHeaderRow}>
+          {WEEK_HEADERS.map((label, index) => (
+            <View key={`header-${index}`} style={styles.calendarCell}>
+              <Text style={styles.weekHeaderText}>{label}</Text>
+            </View>
+          ))}
         </View>
+
+        {weeks.map((week, weekIndex) => (
+          <View key={`week-${weekIndex}`} style={styles.calendarRow}>
+            {week.map((day, dayIndex) => {
+              if (!day.isCurrentMonth) {
+                return (
+                  <View key={`empty-${weekIndex}-${dayIndex}`} style={styles.calendarCell}>
+                    <Text style={styles.dayNumberDimmed}>{day.dayNumber}</Text>
+                  </View>
+                );
+              }
+
+              return (
+                <View key={day.date} style={styles.calendarCell}>
+                  <View
+                    style={[
+                      styles.dayCircle,
+                      day.isCompleted && styles.dayCircleCompleted,
+                      day.isToday && !day.isCompleted && styles.dayCircleToday,
+                    ]}
+                  >
+                    {day.isCompleted ? (
+                      <Text style={styles.dayCheck}>✓</Text>
+                    ) : (
+                      <Text
+                        style={[
+                          styles.dayNumber,
+                          day.isToday && styles.dayNumberToday,
+                        ]}
+                      >
+                        {day.dayNumber}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ))}
       </View>
 
       <View style={styles.historySection}>
@@ -101,11 +125,12 @@ export default function StatsScreen() {
   );
 }
 
-const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-const getTodayIndex = () => {
-  const nativeIndex = new Date().getDay();
-  return (nativeIndex + 6) % 7;
+const chunkIntoWeeks = <T,>(days: T[]): T[][] => {
+  const weeks: T[][] = [];
+  for (let i = 0; i < days.length; i += 7) {
+    weeks.push(days.slice(i, i + 7));
+  }
+  return weeks;
 };
 
 const formatDate = (dateKey: string) => {
@@ -130,6 +155,8 @@ const formatDuration = (totalSeconds: number) => {
   }
   return `${minutes} min`;
 };
+
+const CELL_SIZE = 36;
 
 const styles = StyleSheet.create({
   container: {
@@ -191,69 +218,91 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.gray400,
   },
-  progressSection: {
+
+  // Monthly calendar
+  calendarSection: {
     padding: spacing.md,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.gray200,
     backgroundColor: colors.white,
   },
-  progressHeader: {
+  calendarHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.md,
   },
-  progressLabel: {
+  calendarTitle: {
     ...typography.caption,
     letterSpacing: 1,
     textTransform: 'uppercase',
+    fontWeight: '600',
+    color: colors.gray500,
   },
-  progressCount: {
+  calendarCount: {
     fontSize: 14,
     fontWeight: '600',
     color: colors.gray500,
   },
-  progressRow: {
+  weekHeaderRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
+    marginBottom: spacing.xs,
   },
-  progressDay: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  dayCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.gray100,
-  },
-  dayCircleToday: {
-    backgroundColor: colors.primary,
-  },
-  dayCircleComplete: {
-    backgroundColor: colors.primary,
-  },
-  dayText: {
+  weekHeaderText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.gray500,
+    color: colors.gray400,
+    textAlign: 'center',
+    width: CELL_SIZE,
   },
-  dayTextToday: {
-    color: colors.white,
+  calendarRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: spacing.xs,
+  },
+  calendarCell: {
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCircle: {
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+    borderRadius: CELL_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCircleCompleted: {
+    backgroundColor: colors.primary,
+  },
+  dayCircleToday: {
+    borderWidth: 2,
+    borderColor: colors.primary,
+  },
+  dayNumber: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: colors.black,
+  },
+  dayNumberToday: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  dayNumberDimmed: {
+    fontSize: 13,
+    fontWeight: '400',
+    color: colors.gray300,
   },
   dayCheck: {
     fontSize: 16,
     fontWeight: '700',
     color: colors.white,
   },
-  dayLabel: {
-    marginTop: spacing.xs,
-    fontSize: 11,
-    color: colors.gray400,
-  },
+
+  // History
   historySection: {
     marginTop: spacing.lg,
     borderRadius: radius.lg,
