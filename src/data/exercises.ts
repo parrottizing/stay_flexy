@@ -35,9 +35,8 @@ const WARM_UP_EXERCISE: Exercise = {
  * Uses a sliding window pattern that rotates through all exercises:
  * - Session 0: warm-up, exercises 1, 2, 3
  * - Session 1: warm-up, exercises 2, 3, 4
- * - Session 2: warm-up, exercises 3, 4, 5
- * - Session 3: warm-up, exercises 4, 5, 1
- * - Session 4: warm-up, exercises 5, 1, 2
+ * - Session 2: warm-up, exercises 3, 4, 1
+ * - Session 3: warm-up, exercises 4, 1, 2
  * - Then repeats...
  */
 export const getSessionExercises = (totalWorkouts: number): Exercise[] => {
@@ -88,16 +87,6 @@ export const exercises: Exercise[] = [
     durationPerSet: 30,
     restDuration: 40,
     image: require("../assets/images/butterfly.png"),
-  },
-  {
-    id: "pancake-stretch",
-    name: "Pancake Stretch",
-    instruction:
-      "Sit with legs wide, keep your spine long, and fold forward from the hips.",
-    sets: 3,
-    durationPerSet: 30,
-    restDuration: 40,
-    image: require("../assets/images/pancake.png"),
   },
   {
     id: "pigeon-stretch",

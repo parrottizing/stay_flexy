@@ -25,7 +25,7 @@
             "acceptanceCriteria": [
                 "Create src/data/exercises.ts with all 5 exercises",
                 "Each exercise has: id, name, instruction, sets (3), durationPerSet (30), restDuration (40)",
-                "Exercises: Hamstring Stretch, Butterfly Stretch, Pancake Stretch, Pigeon Stretch, Middle Split",
+                "Exercises: Hamstring Stretch, Butterfly Stretch, Pigeon Stretch, Middle Split",
                 "Export TypeScript types for Exercise and WorkoutConfig",
                 "Typecheck passes"
             ],
@@ -410,7 +410,7 @@
                 "Consistent minimal style, turquoise/teal accent colors",
                 "Save to src/assets/images/ folder",
                 "Images show correct form for each stretch",
-                "Files named: hamstring.png, butterfly.png, pancake.png, pigeon.png, middle-split.png"
+                "Files named: hamstring.png, butterfly.png, pigeon.png, middle-split.png"
             ],
             "priority": 26,
             "passes": true,

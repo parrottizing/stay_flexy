@@ -5,7 +5,7 @@
 Stay Flexy is a mobile stretching application for Android that guides users through a structured 5-exercise flexibility routine. The app features a clean, modern UI with a turquoise/teal color scheme, timer-based exercises with audio cues, and comprehensive progress tracking to help users build a consistent stretching habit.
 
 ### Core Workout Structure
-- **5 Exercises**: Hamstring Stretch, Butterfly Stretch, Pancake Stretch, Pigeon Stretch, Middle Split
+- **4 Exercises**: Hamstring Stretch, Butterfly Stretch, Pigeon Stretch, Middle Split
 - **3 Sets per exercise**: 30 seconds each
 - **40 seconds rest** between sets
 - **Total workout time**: ~14 minutes
@@ -208,7 +208,6 @@ Stay Flexy is a mobile stretching application for Android that guides users thro
 - [ ] Generate 5 AI illustrations, one for each exercise:
   - Hamstring Stretch
   - Butterfly Stretch
-  - Pancake Stretch
   - Pigeon Stretch
   - Middle Split
 - [ ] Consistent style across all illustrations (clean, modern, matches turquoise theme)
@@ -312,7 +311,6 @@ Stay Flexy is a mobile stretching application for Android that guides users thro
 |----------|------|--------------|----------|------------|
 | Hamstring Stretch | 3 | 30s | 40s | 170s |
 | Butterfly Stretch | 3 | 30s | 40s | 170s |
-| Pancake Stretch | 3 | 30s | 40s | 170s |
 | Pigeon Stretch | 3 | 30s | 40s | 170s |
 | Middle Split | 3 | 30s | 40s | 170s |
 
@@ -321,9 +319,8 @@ Stay Flexy is a mobile stretching application for Android that guides users thro
 ### Exercise Instructions
 1. **Hamstring Stretch:** Sit with one leg extended. Reach toward your toes while keeping your back straight. Hold and breathe deeply.
 2. **Butterfly Stretch:** Sit with soles of feet together. Hold your feet and gently press knees toward the floor. Keep your back straight.
-3. **Pancake Stretch:** Sit with legs spread wide. Lean forward from your hips, reaching toward the floor. Keep your chest open.
-4. **Pigeon Stretch:** From all fours, bring one knee forward. Extend the back leg. Lower your hips and hold. Keep hips square.
-5. **Middle Split:** Stand with feet wide apart. Slowly lower your hips toward the floor. Use hands for support. Keep your back straight.
+3. **Pigeon Stretch:** From all fours, bring one knee forward. Extend the back leg. Lower your hips and hold. Keep hips square.
+4. **Middle Split:** Stand with feet wide apart. Slowly lower your hips toward the floor. Use hands for support. Keep your back straight.
 
 ---
 
