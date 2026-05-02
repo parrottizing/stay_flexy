@@ -12,7 +12,7 @@ export default function ProgramScreen() {
       <View style={styles.card}>
         <Text style={styles.cardLabel}>CURRENT PROGRAM</Text>
         <Text style={styles.cardTitle}>Flexibility Flow</Text>
-        <Text style={styles.cardMeta}>5 exercises • 15 mins</Text>
+        <Text style={styles.cardMeta}>4 exercises • 15 mins</Text>
         <Text style={styles.cardDescription}>
           A balanced sequence to open hips, hamstrings, and inner thighs.
         </Text>
